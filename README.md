@@ -111,9 +111,9 @@ All sample accounts use the password `123456`.
 ### Super Admin
 | Dashboard | Manage Shops |
 |:---:|:---:|
-| ![Dashboard](docs/screenshots/03-superadmin-dashboard.png.png) | ![Manage Shops](docs/screenshots/04-superadmin-manage-shops.png.png) |
+| ![Dashboard](docs/screenshots/03-superadmin-dashboard.png) | ![Manage Shops](docs/screenshots/04-superadmin-manage-shops.png) |
 | **Sales & Commission** | **Low-Rated Shops** |
-| ![Sales & Commission](docs/screenshots/05-superadmin-sales-commission.png.png) | ![Low-Rated Shops](docs/screenshots/06-superadmin-low-rated-shops.png.png) |
+| ![Sales & Commission](docs/screenshots/05-superadmin-sales-commission.png) | ![Low-Rated Shops](docs/screenshots/06-superadmin-low-rated-shops.png) |
 | **User Directory** | **Review Moderation** |
 | ![User Directory](docs/screenshots/16-superadmin-users.png) | ![Review Moderation](docs/screenshots/17-superadmin-reviews.png) |
 | **Categories** |  |
