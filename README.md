@@ -58,7 +58,7 @@ A Windows desktop application for managing a multi-branch coffee shop chain ("Be
 
 Eight tables: `Users`, `Shops`, `Products`, `Cart`, `Orders`, `OrderItems`, `Reviews` and `Offers`.
 
-![Database Schema](docs/diagrams/Schema.png)
+![Database Schema](docs/diagrams/sql-schema-diagram.png)
 
 ## 🚀 Getting Started
 
