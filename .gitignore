@@ -1,0 +1,58 @@
+# Project: Coffee Shop Chain Management System
+
+# Build outputs
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+bld/
+out/
+publish/
+
+# Visual Studio / VS Code / JetBrains Rider cache & user settings
+.vs/
+.vscode/
+.idea/
+*.user
+*.rsuser
+*.suo
+*.userosscache
+*.sln.docstates
+*.userprefs
+*.DotSettings.user
+
+# .NET SDK / NuGet intermediate files
+project.lock.json
+project.fragment.lock.json
+artifacts/
+*.nupkg
+*.snupkg
+*.nuget.props
+*.nuget.targets
+
+# Test & coverage outputs
+[Tt]est[Rr]esults/
+[Bb]uild[Ll]og.*
+*.trx
+*.coverage
+*.coveragexml
+
+# Temporary exported order receipt / invoice .txt files
+Invoice_Order_*.txt
+*[Ii]nvoice*.txt
+*[Rr]eceipt*.txt
+
+# OS & temporary files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store
+*.tmp
+*.temp
+*.bak
+*.swp
+*.log
