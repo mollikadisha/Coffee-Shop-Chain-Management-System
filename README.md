@@ -106,7 +106,7 @@ All sample accounts use the password `123456`.
 ### Authentication
 | Login | Sign Up |
 |:---:|:---:|
-| ![Login](docs/screenshots/01-login.png) | ![Sign Up](docs/screenshots/02-signup.png.png) |
+| ![Login](docs/screenshots/01-login.png) | ![Sign Up](docs/screenshots/02-signup.png) |
 
 ### Super Admin
 | Dashboard | Manage Shops |
@@ -145,4 +145,4 @@ This is an academic/learning project. Passwords are stored in plain text, so do 
 
 ## 👤 Author
 
-[@mollikadisha](https://github.com/mollikadisha)
+[BishwojitSarkar](https://github.com/BishwojitSarkar)
