@@ -72,8 +72,8 @@ Eight tables: `Users`, `Shops`, `Products`, `Cart`, `Orders`, `OrderItems`, `Rev
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/<your-username>/<your-repo>.git
-   cd <your-repo>
+   git clone https://github.com/mollikadisha/Coffee-Shop-Chain-Management-System.git
+   cd Coffee-Shop-Chain-Management-System
    ```
 
 2. **Create the database.** Open `database/schema.sql` in SSMS and execute it.
@@ -145,4 +145,4 @@ This is an academic/learning project. Passwords are stored in plain text, so do 
 
 ## 👤 Author
 
-**Your Name** ([@your-username](https://github.com/your-username))
+[@mollikadisha](https://github.com/mollikadisha)
