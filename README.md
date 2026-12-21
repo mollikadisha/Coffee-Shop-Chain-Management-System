@@ -122,9 +122,9 @@ All sample accounts use the password `123456`.
 ### Branch Admin
 | Dashboard | Menu Management |
 |:---:|:---:|
-| ![Dashboard](docs/screenshots/07-admin-dashboard.png.png) | ![Menu Management](docs/screenshots/08-admin-product-crud.png.png) |
+| ![Dashboard](docs/screenshots/07-admin-dashboard.png) | ![Menu Management](docs/screenshots/08-admin-product-crud.png) |
 | **Inventory & Low Stock** | **Earnings Report** |
-| ![Inventory & Low Stock](docs/screenshots/09-admin-inventory-low-stock.png.png) | ![Earnings Report](docs/screenshots/10-admin-earnings-report.png.png) |
+| ![Inventory & Low Stock](docs/screenshots/09-admin-inventory-low-stock.png) | ![Earnings Report](docs/screenshots/10-admin-earnings-report.png) |
 | **Discount Offers** | **Customer Reviews** |
 | ![Discount Offers](docs/screenshots/19-admin-offers.png) | ![Customer Reviews](docs/screenshots/20-admin-reviews.png) |
 | **Profile & Password** |  |
@@ -133,11 +133,11 @@ All sample accounts use the password `123456`.
 ### Customer
 | Browse & Filter | Product Details & Reviews |
 |:---:|:---:|
-| ![Browse & Filter](docs/screenshots/11-customer-browse-filters.png.png) | ![Product Details & Reviews](docs/screenshots/12-customer-product-details-reviews.png.png) |
+| ![Browse & Filter](docs/screenshots/11-customer-browse-filters.png) | ![Product Details & Reviews](docs/screenshots/12-customer-product-details-reviews.png) |
 | **Cart** | **Checkout & Invoice** |
-| ![Cart](docs/screenshots/13-customer-cart.png.png) | ![Checkout & Invoice](docs/screenshots/14-customer-checkout-invoice.png.png) |
+| ![Cart](docs/screenshots/13-customer-cart.png) | ![Checkout & Invoice](docs/screenshots/14-customer-checkout-invoice.png) |
 | **Order History** | **Profile** |
-| ![Order History](docs/screenshots/15-customer-order-history.png.png) | ![Profile](docs/screenshots/22-customer-profile.png) |
+| ![Order History](docs/screenshots/15-customer-order-history.png) | ![Profile](docs/screenshots/22-customer-profile.png) |
 
 ## ⚠️ Limitations
 
