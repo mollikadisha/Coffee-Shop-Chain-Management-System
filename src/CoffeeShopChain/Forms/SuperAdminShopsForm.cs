@@ -9,7 +9,7 @@ using Microsoft.Data.SqlClient;
 
 namespace CoffeeShopChain.Forms
 {
-    public class SuperAdminShopsForm : Form
+    public partial class SuperAdminShopsForm : Form
     {
         private static readonly Color PendingRowBack = Color.FromArgb(255, 244, 214);
         private static readonly Color PendingRowFore = Color.FromArgb(140, 86, 0);
@@ -19,11 +19,9 @@ namespace CoffeeShopChain.Forms
         private readonly SuperAdminDashboardForm dashboardForm;
         private bool returningToDashboard = false;
 
-        private TextBox txtKeyword;
-        private ComboBox cmbStatusFilter;
-        private DataGridView dgvShops;
-        private Label lblSelectedInfo;
-        private Label lblError;
+        public SuperAdminShopsForm() : this(null)
+        {
+        }
 
         public SuperAdminShopsForm(SuperAdminDashboardForm parentDashboard)
         {
@@ -31,160 +29,17 @@ namespace CoffeeShopChain.Forms
             InitializeComponent();
         }
 
-        private void InitializeComponent()
-        {
-            ThemeHelper.ApplyFormTheme(this, "Super Admin - Manage Coffee Shop Branches", 1060, 640);
-
-            Panel headerPanel = ThemeHelper.CreateHeaderPanel(
-                "Manage Coffee Shop Branches",
-                "Approve pending branch applications, suspend branches, or reject/delete branches without orders",
-                86);
-
-            Button btnHeaderBack = new Button();
-            btnHeaderBack.Text = "Back";
-            btnHeaderBack.Size = new Size(115, 38);
-            btnHeaderBack.Location = new Point(915, 24);
-            ThemeHelper.StyleAccentButton(btnHeaderBack);
-            btnHeaderBack.Click += BtnBack_Click;
-            headerPanel.Controls.Add(btnHeaderBack);
-            Controls.Add(headerPanel);
-
-            Panel filterCard = new Panel();
-            filterCard.Location = new Point(22, 100);
-            filterCard.Size = new Size(1016, 66);
-            filterCard.BackColor = ThemeHelper.CardBackground;
-            filterCard.BorderStyle = BorderStyle.FixedSingle;
-
-            Label lblSearch = new Label();
-            lblSearch.Text = "Keyword Search:";
-            lblSearch.Font = ThemeHelper.LabelFont;
-            lblSearch.ForeColor = ThemeHelper.TextDark;
-            lblSearch.AutoSize = true;
-            lblSearch.Location = new Point(16, 22);
-            filterCard.Controls.Add(lblSearch);
-
-            txtKeyword = new TextBox();
-            txtKeyword.Location = new Point(142, 18);
-            txtKeyword.Size = new Size(300, 28);
-            txtKeyword.Font = ThemeHelper.InputFont;
-            txtKeyword.PlaceholderText = "Shop name, location, owner name or email...";
-            txtKeyword.KeyDown += TxtKeyword_KeyDown;
-            filterCard.Controls.Add(txtKeyword);
-
-            Label lblStatus = new Label();
-            lblStatus.Text = "Shop Status:";
-            lblStatus.Font = ThemeHelper.LabelFont;
-            lblStatus.ForeColor = ThemeHelper.TextDark;
-            lblStatus.AutoSize = true;
-            lblStatus.Location = new Point(464, 22);
-            filterCard.Controls.Add(lblStatus);
-
-            cmbStatusFilter = new ComboBox();
-            cmbStatusFilter.Location = new Point(560, 18);
-            cmbStatusFilter.Size = new Size(165, 28);
-            cmbStatusFilter.Font = ThemeHelper.InputFont;
-            cmbStatusFilter.DropDownStyle = ComboBoxStyle.DropDownList;
-            cmbStatusFilter.Items.Add("All");
-            cmbStatusFilter.Items.Add("Pending");
-            cmbStatusFilter.Items.Add("Active");
-            cmbStatusFilter.Items.Add("Suspended");
-            cmbStatusFilter.SelectedIndex = 0;
-            cmbStatusFilter.SelectedIndexChanged += CmbStatusFilter_SelectedIndexChanged;
-            filterCard.Controls.Add(cmbStatusFilter);
-
-            Button btnApplyFilter = new Button();
-            btnApplyFilter.Text = "Search";
-            btnApplyFilter.Location = new Point(745, 15);
-            btnApplyFilter.Size = new Size(120, 34);
-            ThemeHelper.StylePrimaryButton(btnApplyFilter);
-            btnApplyFilter.Click += BtnApplyFilter_Click;
-            filterCard.Controls.Add(btnApplyFilter);
-
-            Button btnResetFilter = new Button();
-            btnResetFilter.Text = "Reset";
-            btnResetFilter.Location = new Point(877, 15);
-            btnResetFilter.Size = new Size(120, 34);
-            ThemeHelper.StyleSecondaryButton(btnResetFilter);
-            btnResetFilter.Click += BtnResetFilter_Click;
-            filterCard.Controls.Add(btnResetFilter);
-
-            Controls.Add(filterCard);
-
-            Panel gridCard = new Panel();
-            gridCard.Location = new Point(22, 178);
-            gridCard.Size = new Size(1016, 336);
-            gridCard.BackColor = ThemeHelper.CardBackground;
-            gridCard.BorderStyle = BorderStyle.FixedSingle;
-
-            dgvShops = new DataGridView();
-            dgvShops.Location = new Point(14, 14);
-            dgvShops.Size = new Size(986, 306);
-            ThemeHelper.StyleDataGridView(dgvShops);
-            dgvShops.AlternatingRowsDefaultCellStyle.BackColor = Color.White;
-            dgvShops.DataBindingComplete += DgvShops_DataBindingComplete;
-            dgvShops.SelectionChanged += DgvShops_SelectionChanged;
-            gridCard.Controls.Add(dgvShops);
-
-            Controls.Add(gridCard);
-
-            Panel actionCard = new Panel();
-            actionCard.Location = new Point(22, 524);
-            actionCard.Size = new Size(1016, 98);
-            actionCard.BackColor = ThemeHelper.CardBackground;
-            actionCard.BorderStyle = BorderStyle.FixedSingle;
-
-            lblSelectedInfo = new Label();
-            lblSelectedInfo.Text = "Selected Branch: (Select a branch row above)";
-            lblSelectedInfo.Font = ThemeHelper.LabelFont;
-            lblSelectedInfo.ForeColor = ThemeHelper.DarkEspresso;
-            lblSelectedInfo.AutoSize = true;
-            lblSelectedInfo.Location = new Point(16, 12);
-            actionCard.Controls.Add(lblSelectedInfo);
-
-            Button btnApprove = new Button();
-            btnApprove.Text = "Approve Branch";
-            btnApprove.Location = new Point(16, 42);
-            btnApprove.Size = new Size(185, 42);
-            ThemeHelper.StylePrimaryButton(btnApprove);
-            btnApprove.Click += BtnApprove_Click;
-            actionCard.Controls.Add(btnApprove);
-
-            Button btnSuspend = new Button();
-            btnSuspend.Text = "Suspend Branch";
-            btnSuspend.Location = new Point(213, 42);
-            btnSuspend.Size = new Size(185, 42);
-            ThemeHelper.StyleAccentButton(btnSuspend);
-            btnSuspend.Click += BtnSuspend_Click;
-            actionCard.Controls.Add(btnSuspend);
-
-            Button btnRejectDelete = new Button();
-            btnRejectDelete.Text = "Reject / Delete Branch";
-            btnRejectDelete.Location = new Point(410, 42);
-            btnRejectDelete.Size = new Size(205, 42);
-            ThemeHelper.StyleSecondaryButton(btnRejectDelete);
-            btnRejectDelete.ForeColor = ThemeHelper.ErrorRed;
-            btnRejectDelete.FlatAppearance.BorderColor = ThemeHelper.ErrorRed;
-            btnRejectDelete.Click += BtnRejectDelete_Click;
-            actionCard.Controls.Add(btnRejectDelete);
-
-            lblError = ThemeHelper.CreateErrorLabel(628, 38, 268);
-            actionCard.Controls.Add(lblError);
-
-            Button btnBottomBack = new Button();
-            btnBottomBack.Text = "Back";
-            btnBottomBack.Location = new Point(904, 42);
-            btnBottomBack.Size = new Size(94, 42);
-            ThemeHelper.StyleSecondaryButton(btnBottomBack);
-            btnBottomBack.Click += BtnBack_Click;
-            actionCard.Controls.Add(btnBottomBack);
-
-            Controls.Add(actionCard);
-
-            Load += SuperAdminShopsForm_Load;
-        }
-
         private void SuperAdminShopsForm_Load(object sender, EventArgs e)
         {
+            if (DesignMode)
+            {
+                return;
+            }
+
+            ThemeHelper.StyleDataGridView(dgvShops);
+            dgvShops.AlternatingRowsDefaultCellStyle.BackColor = Color.White;
+            cmbStatusFilter.SelectedIndex = 0;
+
             if (!EnsureSuperAdminSession())
             {
                 return;
@@ -203,6 +58,10 @@ namespace CoffeeShopChain.Forms
 
         private void CmbStatusFilter_SelectedIndexChanged(object sender, EventArgs e)
         {
+            if (DesignMode || !IsHandleCreated)
+            {
+                return;
+            }
             LoadShops();
         }
 

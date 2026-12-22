@@ -1,6 +1,5 @@
 using System;
 using System.Data;
-using System.Drawing;
 using System.Windows.Forms;
 using CoffeeShopChain.Data;
 using CoffeeShopChain.UI;
@@ -8,115 +7,39 @@ using Microsoft.Data.SqlClient;
 
 namespace CoffeeShopChain.Forms
 {
-    public class AdminEarningsForm : Form
+    public partial class AdminEarningsForm : Form
     {
-        private readonly AdminDashboardForm dashboardForm;
+        private AdminDashboardForm dashboardForm;
         private bool returningToDashboard = false;
 
-        private Label lblTotalOrdersValue;
-        private Label lblTotalUnitsValue;
-        private Label lblTotalEarningsValue;
-        private Label lblAvgOrderValue;
-        private DataGridView dgvSales;
-
-        public AdminEarningsForm(AdminDashboardForm parentDashboard)
+        public AdminEarningsForm()
         {
-            dashboardForm = parentDashboard;
             InitializeComponent();
         }
 
-        private void InitializeComponent()
+        public AdminEarningsForm(AdminDashboardForm parentDashboard) : this()
         {
+            dashboardForm = parentDashboard;
+        }
+
+        private void AdminEarningsForm_Load(object sender, EventArgs e)
+        {
+            if (this.DesignMode)
+            {
+                return;
+            }
+
+            ThemeHelper.StyleDataGridView(dgvSales);
+
             string branchName = "Branch";
             if (!string.IsNullOrEmpty(Session.CurrentShopName))
             {
                 branchName = Session.CurrentShopName;
             }
 
-            ThemeHelper.ApplyFormTheme(this, "Branch Earnings Report - " + branchName, 980, 620);
+            Text = "Branch Earnings Report - " + branchName;
+            lblHeaderSubtitle.Text = "Branch: " + branchName + " (Shop ID: " + Session.CurrentShopId + ") - Completed sales isolated to this branch";
 
-            Panel headerPanel = ThemeHelper.CreateHeaderPanel(
-                "Branch Sales & Earnings Report",
-                "Branch: " + branchName + " (Shop ID: " + Session.CurrentShopId + ") - Completed sales isolated to this branch",
-                86);
-
-            Button btnBack = new Button();
-            btnBack.Text = "Back";
-            btnBack.Size = new Size(115, 38);
-            btnBack.Location = new Point(835, 24);
-            ThemeHelper.StyleAccentButton(btnBack);
-            btnBack.Click += BtnBack_Click;
-            headerPanel.Controls.Add(btnBack);
-            Controls.Add(headerPanel);
-
-            lblTotalOrdersValue = CreateSummaryCard("Total Orders (COUNT)", "0", 24, 104, 220);
-            lblTotalUnitsValue = CreateSummaryCard("Total Units Sold (SUM)", "0", 261, 104, 220);
-            lblTotalEarningsValue = CreateSummaryCard("Total Earnings (BDT)", "BDT 0.00", 498, 104, 228);
-            lblAvgOrderValue = CreateSummaryCard("Avg Order Value (BDT)", "BDT 0.00", 743, 104, 213);
-
-            Panel gridCard = new Panel();
-            gridCard.Location = new Point(24, 206);
-            gridCard.Size = new Size(932, 390);
-            gridCard.BackColor = ThemeHelper.CardBackground;
-            gridCard.BorderStyle = BorderStyle.FixedSingle;
-
-            Label lblGridTitle = new Label();
-            lblGridTitle.Text = "Detailed Completed Branch Sales";
-            lblGridTitle.Font = ThemeHelper.SectionFont;
-            lblGridTitle.ForeColor = ThemeHelper.DarkEspresso;
-            lblGridTitle.AutoSize = true;
-            lblGridTitle.Location = new Point(18, 14);
-            gridCard.Controls.Add(lblGridTitle);
-
-            Button btnRefresh = new Button();
-            btnRefresh.Text = "Refresh Report";
-            btnRefresh.Location = new Point(782, 10);
-            btnRefresh.Size = new Size(132, 32);
-            ThemeHelper.StyleSecondaryButton(btnRefresh);
-            btnRefresh.Click += BtnRefresh_Click;
-            gridCard.Controls.Add(btnRefresh);
-
-            dgvSales = new DataGridView();
-            dgvSales.Location = new Point(18, 52);
-            dgvSales.Size = new Size(896, 320);
-            ThemeHelper.StyleDataGridView(dgvSales);
-            gridCard.Controls.Add(dgvSales);
-
-            Controls.Add(gridCard);
-
-            Load += AdminEarningsForm_Load;
-        }
-
-        private Label CreateSummaryCard(string caption, string initialValue, int x, int y, int width)
-        {
-            Panel card = new Panel();
-            card.Location = new Point(x, y);
-            card.Size = new Size(width, 86);
-            card.BackColor = ThemeHelper.CardBackground;
-            card.BorderStyle = BorderStyle.FixedSingle;
-
-            Label lblCaption = new Label();
-            lblCaption.Text = caption;
-            lblCaption.Font = ThemeHelper.LabelFont;
-            lblCaption.ForeColor = ThemeHelper.TextMuted;
-            lblCaption.AutoSize = true;
-            lblCaption.Location = new Point(14, 12);
-            card.Controls.Add(lblCaption);
-
-            Label lblValue = new Label();
-            lblValue.Text = initialValue;
-            lblValue.Font = new Font("Segoe UI", 14F, FontStyle.Bold);
-            lblValue.ForeColor = ThemeHelper.DarkEspresso;
-            lblValue.AutoSize = true;
-            lblValue.Location = new Point(14, 40);
-            card.Controls.Add(lblValue);
-
-            Controls.Add(card);
-            return lblValue;
-        }
-
-        private void AdminEarningsForm_Load(object sender, EventArgs e)
-        {
             if (Session.CurrentUser == null || !Session.CurrentShopId.HasValue)
             {
                 MessageBox.Show("Branch session expired or missing. Please log in again.", "Session Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);

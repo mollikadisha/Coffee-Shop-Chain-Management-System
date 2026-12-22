@@ -8,148 +8,46 @@ using Microsoft.Data.SqlClient;
 
 namespace CoffeeShopChain.Forms
 {
-    public class AdminInventoryForm : Form
+    public partial class AdminInventoryForm : Form
     {
         private static readonly Color LowStockRowBack = Color.FromArgb(255, 226, 226);
         private static readonly Color LowStockRowFore = Color.FromArgb(155, 28, 28);
         private static readonly Color HealthyBannerBack = Color.FromArgb(231, 245, 233);
         private static readonly Color HealthyBannerFore = Color.FromArgb(30, 107, 52);
 
-        private readonly AdminDashboardForm dashboardForm;
+        private AdminDashboardForm dashboardForm;
         private bool returningToDashboard = false;
         private int selectedProductId = 0;
 
-        private Panel pnlAlertBanner;
-        private Label lblAlertBanner;
-        private DataGridView dgvInventory;
-
-        private Label lblSelectedProduct;
-        private TextBox txtNewStock;
-        private Label lblError;
-
-        public AdminInventoryForm(AdminDashboardForm parentDashboard)
+        public AdminInventoryForm()
         {
-            dashboardForm = parentDashboard;
             InitializeComponent();
         }
 
-        private void InitializeComponent()
+        public AdminInventoryForm(AdminDashboardForm parentDashboard) : this()
         {
+            dashboardForm = parentDashboard;
+        }
+
+        private void AdminInventoryForm_Load(object sender, EventArgs e)
+        {
+            if (this.DesignMode)
+            {
+                return;
+            }
+
+            ThemeHelper.StyleDataGridView(dgvInventory);
+            dgvInventory.AlternatingRowsDefaultCellStyle.BackColor = Color.White;
+
             string branchName = "Branch";
             if (!string.IsNullOrEmpty(Session.CurrentShopName))
             {
                 branchName = Session.CurrentShopName;
             }
 
-            ThemeHelper.ApplyFormTheme(this, "Stock & Low-Stock Alerts - " + branchName, 960, 620);
+            Text = "Stock & Low-Stock Alerts - " + branchName;
+            lblHeaderSubtitle.Text = "Branch: " + branchName + " (Shop ID: " + Session.CurrentShopId + ") - Monitor stock levels and restock items";
 
-            Panel headerPanel = ThemeHelper.CreateHeaderPanel(
-                "Stock & Low-Stock Alert Dashboard",
-                "Branch: " + branchName + " (Shop ID: " + Session.CurrentShopId + ") - Monitor stock levels and restock items",
-                86);
-
-            Button btnBack = new Button();
-            btnBack.Text = "Back";
-            btnBack.Size = new Size(115, 38);
-            btnBack.Location = new Point(815, 24);
-            ThemeHelper.StyleAccentButton(btnBack);
-            btnBack.Click += BtnBack_Click;
-            headerPanel.Controls.Add(btnBack);
-            Controls.Add(headerPanel);
-
-            pnlAlertBanner = new Panel();
-            pnlAlertBanner.Location = new Point(26, 102);
-            pnlAlertBanner.Size = new Size(908, 46);
-            pnlAlertBanner.BackColor = LowStockRowBack;
-            pnlAlertBanner.BorderStyle = BorderStyle.FixedSingle;
-
-            lblAlertBanner = new Label();
-            lblAlertBanner.Text = "Checking branch inventory...";
-            lblAlertBanner.Font = ThemeHelper.SectionFont;
-            lblAlertBanner.ForeColor = LowStockRowFore;
-            lblAlertBanner.AutoSize = true;
-            lblAlertBanner.Location = new Point(16, 11);
-            pnlAlertBanner.Controls.Add(lblAlertBanner);
-            Controls.Add(pnlAlertBanner);
-
-            Panel gridCard = new Panel();
-            gridCard.Location = new Point(26, 160);
-            gridCard.Size = new Size(908, 320);
-            gridCard.BackColor = ThemeHelper.CardBackground;
-            gridCard.BorderStyle = BorderStyle.FixedSingle;
-
-            dgvInventory = new DataGridView();
-            dgvInventory.Location = new Point(14, 14);
-            dgvInventory.Size = new Size(878, 290);
-            ThemeHelper.StyleDataGridView(dgvInventory);
-            dgvInventory.AlternatingRowsDefaultCellStyle.BackColor = Color.White;
-            dgvInventory.DataBindingComplete += DgvInventory_DataBindingComplete;
-            dgvInventory.CellClick += DgvInventory_CellClick;
-            gridCard.Controls.Add(dgvInventory);
-            Controls.Add(gridCard);
-
-            Panel actionCard = new Panel();
-            actionCard.Location = new Point(26, 492);
-            actionCard.Size = new Size(908, 106);
-            actionCard.BackColor = ThemeHelper.CardBackground;
-            actionCard.BorderStyle = BorderStyle.FixedSingle;
-
-            lblSelectedProduct = new Label();
-            lblSelectedProduct.Text = "Selected Item: (Click a row above to restock or update stock)";
-            lblSelectedProduct.Font = ThemeHelper.LabelFont;
-            lblSelectedProduct.ForeColor = ThemeHelper.DarkEspresso;
-            lblSelectedProduct.AutoSize = true;
-            lblSelectedProduct.Location = new Point(18, 14);
-            actionCard.Controls.Add(lblSelectedProduct);
-
-            Button btnRestockTen = new Button();
-            btnRestockTen.Text = "Quick Restock (+10)";
-            btnRestockTen.Location = new Point(18, 46);
-            btnRestockTen.Size = new Size(190, 40);
-            ThemeHelper.StylePrimaryButton(btnRestockTen);
-            btnRestockTen.Click += BtnRestockTen_Click;
-            actionCard.Controls.Add(btnRestockTen);
-
-            Label lblSetStock = new Label();
-            lblSetStock.Text = "Set Exact Stock:";
-            lblSetStock.Font = ThemeHelper.LabelFont;
-            lblSetStock.ForeColor = ThemeHelper.TextDark;
-            lblSetStock.AutoSize = true;
-            lblSetStock.Location = new Point(232, 56);
-            actionCard.Controls.Add(lblSetStock);
-
-            txtNewStock = new TextBox();
-            txtNewStock.Location = new Point(352, 52);
-            txtNewStock.Size = new Size(95, 28);
-            txtNewStock.Font = ThemeHelper.InputFont;
-            actionCard.Controls.Add(txtNewStock);
-
-            Button btnUpdateStock = new Button();
-            btnUpdateStock.Text = "Update Stock";
-            btnUpdateStock.Location = new Point(458, 46);
-            btnUpdateStock.Size = new Size(150, 40);
-            ThemeHelper.StyleAccentButton(btnUpdateStock);
-            btnUpdateStock.Click += BtnUpdateStock_Click;
-            actionCard.Controls.Add(btnUpdateStock);
-
-            Button btnRefresh = new Button();
-            btnRefresh.Text = "Refresh";
-            btnRefresh.Location = new Point(786, 46);
-            btnRefresh.Size = new Size(104, 40);
-            ThemeHelper.StyleSecondaryButton(btnRefresh);
-            btnRefresh.Click += BtnRefresh_Click;
-            actionCard.Controls.Add(btnRefresh);
-
-            lblError = ThemeHelper.CreateErrorLabel(622, 46, 155);
-            actionCard.Controls.Add(lblError);
-
-            Controls.Add(actionCard);
-
-            Load += AdminInventoryForm_Load;
-        }
-
-        private void AdminInventoryForm_Load(object sender, EventArgs e)
-        {
             if (!EnsureValidShopSession())
             {
                 return;
@@ -291,6 +189,10 @@ namespace CoffeeShopChain.Forms
 
         private void DgvInventory_DataBindingComplete(object sender, DataGridViewBindingCompleteEventArgs e)
         {
+            if (this.DesignMode)
+            {
+                return;
+            }
             HighlightLowStockRows();
         }
 

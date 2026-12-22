@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Data;
-using System.Drawing;
 using System.Windows.Forms;
 using CoffeeShopChain.Data;
 using CoffeeShopChain.UI;
@@ -9,15 +8,15 @@ using Microsoft.Data.SqlClient;
 
 namespace CoffeeShopChain.Forms
 {
-    public class SuperAdminReviewsForm : Form
+    public partial class SuperAdminReviewsForm : Form
     {
         private readonly SuperAdminDashboardForm dashboardForm;
         private bool returningToDashboard = false;
+        private bool isInitializing = false;
 
-        private TextBox txtKeyword;
-        private ComboBox cmbRatingFilter;
-        private DataGridView dgvReviews;
-        private Label lblError;
+        public SuperAdminReviewsForm() : this(null)
+        {
+        }
 
         public SuperAdminReviewsForm(SuperAdminDashboardForm parentDashboard)
         {
@@ -25,127 +24,22 @@ namespace CoffeeShopChain.Forms
             InitializeComponent();
         }
 
-        private void InitializeComponent()
-        {
-            ThemeHelper.ApplyFormTheme(this, "Super Admin - Customer Review Moderation", 1040, 610);
-
-            Panel headerPanel = ThemeHelper.CreateHeaderPanel(
-                "Platform Review Moderation",
-                "Inspect customer reviews across all branches and remove abusive or fake entries",
-                86);
-
-            Button btnHeaderBack = new Button();
-            btnHeaderBack.Text = "Back";
-            btnHeaderBack.Size = new Size(115, 38);
-            btnHeaderBack.Location = new Point(895, 24);
-            ThemeHelper.StyleAccentButton(btnHeaderBack);
-            btnHeaderBack.Click += BtnBack_Click;
-            headerPanel.Controls.Add(btnHeaderBack);
-            Controls.Add(headerPanel);
-
-            Panel filterCard = new Panel();
-            filterCard.Location = new Point(22, 100);
-            filterCard.Size = new Size(996, 66);
-            filterCard.BackColor = ThemeHelper.CardBackground;
-            filterCard.BorderStyle = BorderStyle.FixedSingle;
-
-            Label lblSearch = new Label();
-            lblSearch.Text = "Keyword Search:";
-            lblSearch.Font = ThemeHelper.LabelFont;
-            lblSearch.ForeColor = ThemeHelper.TextDark;
-            lblSearch.AutoSize = true;
-            lblSearch.Location = new Point(16, 22);
-            filterCard.Controls.Add(lblSearch);
-
-            txtKeyword = new TextBox();
-            txtKeyword.Location = new Point(142, 18);
-            txtKeyword.Size = new Size(315, 28);
-            txtKeyword.Font = ThemeHelper.InputFont;
-            txtKeyword.PlaceholderText = "Shop, product, customer, or comment text...";
-            txtKeyword.KeyDown += TxtKeyword_KeyDown;
-            filterCard.Controls.Add(txtKeyword);
-
-            Label lblRating = new Label();
-            lblRating.Text = "Rating Filter:";
-            lblRating.Font = ThemeHelper.LabelFont;
-            lblRating.ForeColor = ThemeHelper.TextDark;
-            lblRating.AutoSize = true;
-            lblRating.Location = new Point(478, 22);
-            filterCard.Controls.Add(lblRating);
-
-            cmbRatingFilter = new ComboBox();
-            cmbRatingFilter.Location = new Point(575, 18);
-            cmbRatingFilter.Size = new Size(155, 28);
-            cmbRatingFilter.Font = ThemeHelper.InputFont;
-            cmbRatingFilter.DropDownStyle = ComboBoxStyle.DropDownList;
-            cmbRatingFilter.Items.Add("All");
-            cmbRatingFilter.Items.Add("1 Star");
-            cmbRatingFilter.Items.Add("2 Stars");
-            cmbRatingFilter.Items.Add("3 Stars");
-            cmbRatingFilter.Items.Add("4 Stars");
-            cmbRatingFilter.Items.Add("5 Stars");
-            cmbRatingFilter.SelectedIndex = 0;
-            cmbRatingFilter.SelectedIndexChanged += CmbRatingFilter_SelectedIndexChanged;
-            filterCard.Controls.Add(cmbRatingFilter);
-
-            Button btnFilter = new Button();
-            btnFilter.Text = "Search";
-            btnFilter.Location = new Point(748, 15);
-            btnFilter.Size = new Size(110, 34);
-            ThemeHelper.StylePrimaryButton(btnFilter);
-            btnFilter.Click += BtnFilter_Click;
-            filterCard.Controls.Add(btnFilter);
-
-            Button btnReset = new Button();
-            btnReset.Text = "Reset";
-            btnReset.Location = new Point(868, 15);
-            btnReset.Size = new Size(110, 34);
-            ThemeHelper.StyleSecondaryButton(btnReset);
-            btnReset.Click += BtnReset_Click;
-            filterCard.Controls.Add(btnReset);
-
-            Controls.Add(filterCard);
-
-            Panel gridCard = new Panel();
-            gridCard.Location = new Point(22, 178);
-            gridCard.Size = new Size(996, 336);
-            gridCard.BackColor = ThemeHelper.CardBackground;
-            gridCard.BorderStyle = BorderStyle.FixedSingle;
-
-            dgvReviews = new DataGridView();
-            dgvReviews.Location = new Point(14, 14);
-            dgvReviews.Size = new Size(966, 306);
-            ThemeHelper.StyleDataGridView(dgvReviews);
-            gridCard.Controls.Add(dgvReviews);
-
-            Controls.Add(gridCard);
-
-            lblError = ThemeHelper.CreateErrorLabel(22, 526, 580);
-            Controls.Add(lblError);
-
-            Button btnDeleteReview = new Button();
-            btnDeleteReview.Text = "Delete Selected Review";
-            btnDeleteReview.Location = new Point(624, 532);
-            btnDeleteReview.Size = new Size(245, 46);
-            ThemeHelper.StyleSecondaryButton(btnDeleteReview);
-            btnDeleteReview.ForeColor = ThemeHelper.ErrorRed;
-            btnDeleteReview.FlatAppearance.BorderColor = ThemeHelper.ErrorRed;
-            btnDeleteReview.Click += BtnDeleteReview_Click;
-            Controls.Add(btnDeleteReview);
-
-            Button btnBottomBack = new Button();
-            btnBottomBack.Text = "Back";
-            btnBottomBack.Location = new Point(883, 532);
-            btnBottomBack.Size = new Size(135, 46);
-            ThemeHelper.StyleSecondaryButton(btnBottomBack);
-            btnBottomBack.Click += BtnBack_Click;
-            Controls.Add(btnBottomBack);
-
-            Load += SuperAdminReviewsForm_Load;
-        }
-
         private void SuperAdminReviewsForm_Load(object sender, EventArgs e)
         {
+            if (DesignMode)
+            {
+                return;
+            }
+
+            ThemeHelper.StyleDataGridView(dgvReviews);
+
+            isInitializing = true;
+            if (cmbRatingFilter.Items.Count > 0)
+            {
+                cmbRatingFilter.SelectedIndex = 0;
+            }
+            isInitializing = false;
+
             if (Session.CurrentUser == null || Session.CurrentUser.UserType != "SuperAdmin")
             {
                 MessageBox.Show("Unauthorized access. Super Admin login required.", "Access Denied", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -167,6 +61,11 @@ namespace CoffeeShopChain.Forms
 
         private void CmbRatingFilter_SelectedIndexChanged(object sender, EventArgs e)
         {
+            if (DesignMode || isInitializing)
+            {
+                return;
+            }
+
             LoadReviews();
         }
 
@@ -177,8 +76,10 @@ namespace CoffeeShopChain.Forms
 
         private void BtnReset_Click(object sender, EventArgs e)
         {
+            isInitializing = true;
             txtKeyword.Clear();
             cmbRatingFilter.SelectedIndex = 0;
+            isInitializing = false;
             LoadReviews();
         }
 

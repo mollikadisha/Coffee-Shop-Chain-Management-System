@@ -8,7 +8,7 @@ using Microsoft.Data.SqlClient;
 
 namespace CoffeeShopChain.Forms
 {
-    public class SuperAdminLowRatedForm : Form
+    public partial class SuperAdminLowRatedForm : Form
     {
         private static readonly Color LowRatedRowBack = Color.FromArgb(255, 226, 226);
         private static readonly Color LowRatedRowFore = Color.FromArgb(155, 28, 28);
@@ -16,10 +16,9 @@ namespace CoffeeShopChain.Forms
         private readonly SuperAdminDashboardForm dashboardForm;
         private bool returningToDashboard = false;
 
-        private NumericUpDown nudThreshold;
-        private Label lblSummaryCount;
-        private DataGridView dgvLowRated;
-        private Label lblError;
+        public SuperAdminLowRatedForm() : this(null)
+        {
+        }
 
         public SuperAdminLowRatedForm(SuperAdminDashboardForm parentDashboard)
         {
@@ -27,115 +26,16 @@ namespace CoffeeShopChain.Forms
             InitializeComponent();
         }
 
-        private void InitializeComponent()
-        {
-            ThemeHelper.ApplyFormTheme(this, "Super Admin - Low-Rated Branches Report", 1020, 610);
-
-            Panel headerPanel = ThemeHelper.CreateHeaderPanel(
-                "Low-Rated Coffee Shop Branches",
-                "Identify underperforming branches using GROUP BY + HAVING AVG(Rating) < Threshold",
-                86);
-
-            Button btnHeaderBack = new Button();
-            btnHeaderBack.Text = "Back";
-            btnHeaderBack.Size = new Size(115, 38);
-            btnHeaderBack.Location = new Point(875, 24);
-            ThemeHelper.StyleAccentButton(btnHeaderBack);
-            btnHeaderBack.Click += BtnBack_Click;
-            headerPanel.Controls.Add(btnHeaderBack);
-            Controls.Add(headerPanel);
-
-            Panel filterCard = new Panel();
-            filterCard.Location = new Point(22, 100);
-            filterCard.Size = new Size(976, 66);
-            filterCard.BackColor = ThemeHelper.CardBackground;
-            filterCard.BorderStyle = BorderStyle.FixedSingle;
-
-            Label lblThreshold = new Label();
-            lblThreshold.Text = "Average Rating Below (<):";
-            lblThreshold.Font = ThemeHelper.LabelFont;
-            lblThreshold.ForeColor = ThemeHelper.TextDark;
-            lblThreshold.AutoSize = true;
-            lblThreshold.Location = new Point(16, 22);
-            filterCard.Controls.Add(lblThreshold);
-
-            nudThreshold = new NumericUpDown();
-            nudThreshold.Location = new Point(205, 18);
-            nudThreshold.Size = new Size(90, 28);
-            nudThreshold.Font = ThemeHelper.InputFont;
-            nudThreshold.DecimalPlaces = 1;
-            nudThreshold.Increment = 0.5M;
-            nudThreshold.Minimum = 1.0M;
-            nudThreshold.Maximum = 5.0M;
-            nudThreshold.Value = 2.5M;
-            filterCard.Controls.Add(nudThreshold);
-
-            Button btnFilter = new Button();
-            btnFilter.Text = "Filter";
-            btnFilter.Location = new Point(310, 15);
-            btnFilter.Size = new Size(115, 34);
-            ThemeHelper.StylePrimaryButton(btnFilter);
-            btnFilter.Click += BtnFilter_Click;
-            filterCard.Controls.Add(btnFilter);
-
-            Button btnReset = new Button();
-            btnReset.Text = "Reset (2.5)";
-            btnReset.Location = new Point(435, 15);
-            btnReset.Size = new Size(115, 34);
-            ThemeHelper.StyleSecondaryButton(btnReset);
-            btnReset.Click += BtnReset_Click;
-            filterCard.Controls.Add(btnReset);
-
-            lblSummaryCount = new Label();
-            lblSummaryCount.Text = "Found 0 low-rated branch(es).";
-            lblSummaryCount.Font = ThemeHelper.LabelFont;
-            lblSummaryCount.ForeColor = LowRatedRowFore;
-            lblSummaryCount.AutoSize = true;
-            lblSummaryCount.Location = new Point(575, 22);
-            filterCard.Controls.Add(lblSummaryCount);
-
-            Controls.Add(filterCard);
-
-            Panel gridCard = new Panel();
-            gridCard.Location = new Point(22, 178);
-            gridCard.Size = new Size(976, 336);
-            gridCard.BackColor = ThemeHelper.CardBackground;
-            gridCard.BorderStyle = BorderStyle.FixedSingle;
-
-            dgvLowRated = new DataGridView();
-            dgvLowRated.Location = new Point(14, 14);
-            dgvLowRated.Size = new Size(946, 306);
-            ThemeHelper.StyleDataGridView(dgvLowRated);
-            dgvLowRated.AlternatingRowsDefaultCellStyle.BackColor = Color.White;
-            dgvLowRated.DataBindingComplete += DgvLowRated_DataBindingComplete;
-            gridCard.Controls.Add(dgvLowRated);
-
-            Controls.Add(gridCard);
-
-            lblError = ThemeHelper.CreateErrorLabel(22, 526, 560);
-            Controls.Add(lblError);
-
-            Button btnSuspendSelected = new Button();
-            btnSuspendSelected.Text = "Suspend Selected Shop";
-            btnSuspendSelected.Location = new Point(604, 532);
-            btnSuspendSelected.Size = new Size(245, 46);
-            ThemeHelper.StyleAccentButton(btnSuspendSelected);
-            btnSuspendSelected.Click += BtnSuspendSelected_Click;
-            Controls.Add(btnSuspendSelected);
-
-            Button btnBottomBack = new Button();
-            btnBottomBack.Text = "Back";
-            btnBottomBack.Location = new Point(863, 532);
-            btnBottomBack.Size = new Size(135, 46);
-            ThemeHelper.StyleSecondaryButton(btnBottomBack);
-            btnBottomBack.Click += BtnBack_Click;
-            Controls.Add(btnBottomBack);
-
-            Load += SuperAdminLowRatedForm_Load;
-        }
-
         private void SuperAdminLowRatedForm_Load(object sender, EventArgs e)
         {
+            if (DesignMode)
+            {
+                return;
+            }
+
+            ThemeHelper.StyleDataGridView(dgvLowRated);
+            dgvLowRated.AlternatingRowsDefaultCellStyle.BackColor = Color.White;
+
             if (Session.CurrentUser == null || Session.CurrentUser.UserType != "SuperAdmin")
             {
                 MessageBox.Show("Unauthorized access. Super Admin login required.", "Access Denied", MessageBoxButtons.OK, MessageBoxIcon.Warning);

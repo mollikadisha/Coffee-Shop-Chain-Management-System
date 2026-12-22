@@ -2,176 +2,45 @@ using System;
 using System.Drawing;
 using System.Windows.Forms;
 using CoffeeShopChain.Data;
-using CoffeeShopChain.UI;
 using Microsoft.Data.SqlClient;
 
 namespace CoffeeShopChain.Forms
 {
-    public class SignUpForm : Form
+    public partial class SignUpForm : Form
     {
-        private readonly LoginForm loginForm;
+        private LoginForm loginForm;
         private bool returningToLogin = false;
 
-        private ComboBox cmbRole;
-        private TextBox txtFullName;
-        private TextBox txtEmail;
-        private TextBox txtPassword;
-        private TextBox txtConfirmPassword;
-        private TextBox txtPhone;
-        private TextBox txtAddress;
-
-        private Panel pnlShopDetails;
-        private TextBox txtShopName;
-        private TextBox txtLocation;
-        private TextBox txtShopAddress;
-        private TextBox txtShopPhone;
-
-        private Label lblError;
-
-        public SignUpForm(LoginForm parentLoginForm)
+        public SignUpForm()
         {
-            loginForm = parentLoginForm;
             InitializeComponent();
         }
 
-        private void InitializeComponent()
+        public SignUpForm(LoginForm parentLoginForm) : this()
         {
-            ThemeHelper.ApplyFormTheme(this, "Coffee Shop Chain Management System - Sign Up", 540, 640);
-
-            Panel headerPanel = ThemeHelper.CreateHeaderPanel("Create an Account", "Register as a Customer or apply as a Branch Shop Owner", 82);
-            Controls.Add(headerPanel);
-
-            Panel accountCard = new Panel();
-            accountCard.Location = new Point(30, 100);
-            accountCard.Size = new Size(480, 415);
-            accountCard.BackColor = ThemeHelper.CardBackground;
-            accountCard.BorderStyle = BorderStyle.FixedSingle;
-
-            Label lblAccountHeader = new Label();
-            lblAccountHeader.Text = "Personal & Login Details";
-            lblAccountHeader.Font = ThemeHelper.SectionFont;
-            lblAccountHeader.ForeColor = ThemeHelper.DarkEspresso;
-            lblAccountHeader.AutoSize = true;
-            lblAccountHeader.Location = new Point(22, 14);
-            accountCard.Controls.Add(lblAccountHeader);
-
-            AddLabel(accountCard, "Register As (Role)", 22, 48);
-            cmbRole = new ComboBox();
-            cmbRole.Location = new Point(22, 70);
-            cmbRole.Size = new Size(434, 28);
-            cmbRole.Font = ThemeHelper.InputFont;
-            cmbRole.DropDownStyle = ComboBoxStyle.DropDownList;
-            cmbRole.Items.Add("Customer");
-            cmbRole.Items.Add("Shop Owner");
-            cmbRole.SelectedIndex = 0;
-            cmbRole.SelectedIndexChanged += CmbRole_SelectedIndexChanged;
-            accountCard.Controls.Add(cmbRole);
-
-            AddLabel(accountCard, "Full Name", 22, 106);
-            txtFullName = AddTextBox(accountCard, 22, 128, 434);
-
-            AddLabel(accountCard, "Email Address", 22, 162);
-            txtEmail = AddTextBox(accountCard, 22, 184, 434);
-
-            AddLabel(accountCard, "Password (min 6 chars)", 22, 218);
-            txtPassword = AddTextBox(accountCard, 22, 240, 204);
-            txtPassword.UseSystemPasswordChar = true;
-
-            AddLabel(accountCard, "Confirm Password", 252, 218);
-            txtConfirmPassword = AddTextBox(accountCard, 252, 240, 204);
-            txtConfirmPassword.UseSystemPasswordChar = true;
-
-            AddLabel(accountCard, "Phone Number", 22, 276);
-            txtPhone = AddTextBox(accountCard, 22, 298, 434);
-
-            AddLabel(accountCard, "Address", 22, 334);
-            txtAddress = AddTextBox(accountCard, 22, 356, 434);
-
-            Controls.Add(accountCard);
-
-            // Shop owner details panel
-            pnlShopDetails = new Panel();
-            pnlShopDetails.Location = new Point(530, 100);
-            pnlShopDetails.Size = new Size(420, 415);
-            pnlShopDetails.BackColor = ThemeHelper.CardBackground;
-            pnlShopDetails.BorderStyle = BorderStyle.FixedSingle;
-            pnlShopDetails.Visible = false;
-
-            Label lblShopHeader = new Label();
-            lblShopHeader.Text = "Coffee Shop Branch Details";
-            lblShopHeader.Font = ThemeHelper.SectionFont;
-            lblShopHeader.ForeColor = ThemeHelper.DarkEspresso;
-            lblShopHeader.AutoSize = true;
-            lblShopHeader.Location = new Point(22, 14);
-            pnlShopDetails.Controls.Add(lblShopHeader);
-
-            AddLabel(pnlShopDetails, "Shop / Branch Name", 22, 48);
-            txtShopName = AddTextBox(pnlShopDetails, 22, 70, 374);
-            txtShopName.PlaceholderText = "e.g. Bean & Brew - Mirpur Branch";
-
-            AddLabel(pnlShopDetails, "Branch Location (Area/City)", 22, 106);
-            txtLocation = AddTextBox(pnlShopDetails, 22, 128, 374);
-            txtLocation.PlaceholderText = "e.g. Mirpur, Dhaka";
-
-            AddLabel(pnlShopDetails, "Full Shop Address", 22, 162);
-            txtShopAddress = AddTextBox(pnlShopDetails, 22, 184, 374);
-
-            AddLabel(pnlShopDetails, "Shop Contact Phone", 22, 218);
-            txtShopPhone = AddTextBox(pnlShopDetails, 22, 240, 374);
-
-            Label lblPendingNotice = new Label();
-            lblPendingNotice.Text = "Note: Shop Owner registrations are created with 'Pending' status. You will be able to log in once the Super Admin approves your branch.";
-            lblPendingNotice.Font = ThemeHelper.SubtitleFont;
-            lblPendingNotice.ForeColor = ThemeHelper.TextMuted;
-            lblPendingNotice.Location = new Point(22, 295);
-            lblPendingNotice.Size = new Size(374, 80);
-            pnlShopDetails.Controls.Add(lblPendingNotice);
-
-            Controls.Add(pnlShopDetails);
-
-            lblError = ThemeHelper.CreateErrorLabel(30, 524, 480);
-            Controls.Add(lblError);
-
-            Button btnRegister = new Button();
-            btnRegister.Text = "Sign Up";
-            btnRegister.Location = new Point(30, 572);
-            btnRegister.Size = new Size(232, 40);
-            ThemeHelper.StylePrimaryButton(btnRegister);
-            btnRegister.Click += BtnRegister_Click;
-            Controls.Add(btnRegister);
-
-            Button btnBackToLogin = new Button();
-            btnBackToLogin.Text = "Back to Login";
-            btnBackToLogin.Location = new Point(278, 572);
-            btnBackToLogin.Size = new Size(232, 40);
-            ThemeHelper.StyleSecondaryButton(btnBackToLogin);
-            btnBackToLogin.Click += BtnBackToLogin_Click;
-            Controls.Add(btnBackToLogin);
+            loginForm = parentLoginForm;
         }
 
-        private void AddLabel(Control parent, string text, int x, int y)
+        private void SignUpForm_Load(object sender, EventArgs e)
         {
-            Label label = new Label();
-            label.Text = text;
-            label.Font = ThemeHelper.LabelFont;
-            label.ForeColor = ThemeHelper.TextDark;
-            label.AutoSize = true;
-            label.Location = new Point(x, y);
-            parent.Controls.Add(label);
-        }
+            if (this.DesignMode)
+            {
+                return;
+            }
 
-        private TextBox AddTextBox(Control parent, int x, int y, int width)
-        {
-            TextBox textBox = new TextBox();
-            textBox.Location = new Point(x, y);
-            textBox.Size = new Size(width, 28);
-            textBox.Font = ThemeHelper.InputFont;
-            parent.Controls.Add(textBox);
-            return textBox;
+            if (cmbRole.Items.Count > 0 && cmbRole.SelectedIndex < 0)
+            {
+                cmbRole.SelectedIndex = 0;
+            }
         }
 
         private void CmbRole_SelectedIndexChanged(object sender, EventArgs e)
         {
+            if (this.DesignMode)
+            {
+                return;
+            }
+
             ClearError();
             bool isShopOwner = false;
             if (cmbRole.SelectedItem != null && cmbRole.SelectedItem.ToString() == "Shop Owner")
@@ -192,7 +61,10 @@ namespace CoffeeShopChain.Forms
                 lblError.Width = 480;
             }
 
-            CenterToScreen();
+            if (Visible)
+            {
+                CenterToScreen();
+            }
         }
 
         private void ShowError(string message)
@@ -227,7 +99,11 @@ namespace CoffeeShopChain.Forms
         {
             ClearError();
 
-            string selectedRole = cmbRole.SelectedItem.ToString();
+            string selectedRole = "Customer";
+            if (cmbRole.SelectedItem != null)
+            {
+                selectedRole = cmbRole.SelectedItem.ToString();
+            }
             bool isShopOwner = selectedRole == "Shop Owner";
 
             string fullName = txtFullName.Text.Trim();

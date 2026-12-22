@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Data;
-using System.Drawing;
 using System.Windows.Forms;
 using CoffeeShopChain.Data;
 using CoffeeShopChain.UI;
@@ -9,175 +8,48 @@ using Microsoft.Data.SqlClient;
 
 namespace CoffeeShopChain.Forms
 {
-    public class CustomerBrowseForm : Form
+    public partial class CustomerBrowseForm : Form
     {
-        private readonly CustomerDashboardForm dashboardForm;
+        private CustomerDashboardForm dashboardForm;
         private bool returningToDashboard = false;
         private bool isLoadingFilters = false;
 
-        private TextBox txtKeyword;
-        private ComboBox cmbCategory;
-        private ComboBox cmbLocation;
-        private ComboBox cmbPriceRange;
-        private ComboBox cmbAvailability;
-
-        private DataGridView dgvProducts;
-        private Label lblError;
-        private Button btnGoToCart;
-
-        public CustomerBrowseForm(CustomerDashboardForm parentDashboard)
+        public CustomerBrowseForm()
         {
-            dashboardForm = parentDashboard;
             InitializeComponent();
         }
 
-        private void InitializeComponent()
+        public CustomerBrowseForm(CustomerDashboardForm parentDashboard) : this()
         {
-            ThemeHelper.ApplyFormTheme(this, "Browse Coffee Menu & Active Offers", 1080, 650);
+            dashboardForm = parentDashboard;
+        }
 
-            Panel headerPanel = ThemeHelper.CreateHeaderPanel(
-                "Browse Menu & Active Offers",
-                "Explore coffee, pastries, and live discounts across all active Bean & Brew branches",
-                86);
+        private void CustomerBrowseForm_Load(object sender, EventArgs e)
+        {
+            if (this.DesignMode)
+            {
+                return;
+            }
 
-            Button btnHeaderBack = new Button();
-            btnHeaderBack.Text = "Back";
-            btnHeaderBack.Size = new Size(115, 38);
-            btnHeaderBack.Location = new Point(935, 24);
-            ThemeHelper.StyleAccentButton(btnHeaderBack);
-            btnHeaderBack.Click += BtnBack_Click;
-            headerPanel.Controls.Add(btnHeaderBack);
-            Controls.Add(headerPanel);
-
-            Panel filterCard = new Panel();
-            filterCard.Location = new Point(22, 100);
-            filterCard.Size = new Size(1036, 126);
-            filterCard.BackColor = ThemeHelper.CardBackground;
-            filterCard.BorderStyle = BorderStyle.FixedSingle;
-
-            AddFilterLabel(filterCard, "Keyword Search (Name / Description):", 16, 16);
-            txtKeyword = new TextBox();
-            txtKeyword.Location = new Point(282, 13);
-            txtKeyword.Size = new Size(420, 28);
-            txtKeyword.Font = ThemeHelper.InputFont;
-            txtKeyword.PlaceholderText = "Search espresso, latte, mocha, muffin...";
-            txtKeyword.KeyDown += TxtKeyword_KeyDown;
-            filterCard.Controls.Add(txtKeyword);
-
-            Button btnApply = new Button();
-            btnApply.Text = "Apply Filters";
-            btnApply.Location = new Point(718, 10);
-            btnApply.Size = new Size(146, 34);
-            ThemeHelper.StylePrimaryButton(btnApply);
-            btnApply.Click += BtnApply_Click;
-            filterCard.Controls.Add(btnApply);
-
-            Button btnReset = new Button();
-            btnReset.Text = "Reset Filters";
-            btnReset.Location = new Point(874, 10);
-            btnReset.Size = new Size(144, 34);
-            ThemeHelper.StyleSecondaryButton(btnReset);
-            btnReset.Click += BtnReset_Click;
-            filterCard.Controls.Add(btnReset);
-
-            AddFilterLabel(filterCard, "1) Category", 16, 56);
-            cmbCategory = CreateFilterComboBox(filterCard, 16, 78, 232);
-
-            AddFilterLabel(filterCard, "2) Branch / Location", 268, 56);
-            cmbLocation = CreateFilterComboBox(filterCard, 268, 78, 232);
-
-            AddFilterLabel(filterCard, "3) Price Range", 520, 56);
-            cmbPriceRange = CreateFilterComboBox(filterCard, 520, 78, 240);
-            cmbPriceRange.Items.Add("All");
-            cmbPriceRange.Items.Add("Under 200 BDT");
-            cmbPriceRange.Items.Add("200 - 300 BDT");
-            cmbPriceRange.Items.Add("Above 300 BDT");
-
-            AddFilterLabel(filterCard, "4) Availability & Offers", 780, 56);
-            cmbAvailability = CreateFilterComboBox(filterCard, 780, 78, 238);
-            cmbAvailability.Items.Add("All");
-            cmbAvailability.Items.Add("In Stock Only");
-            cmbAvailability.Items.Add("Active Offers Only");
-
-            Controls.Add(filterCard);
-
-            Panel gridCard = new Panel();
-            gridCard.Location = new Point(22, 238);
-            gridCard.Size = new Size(1036, 326);
-            gridCard.BackColor = ThemeHelper.CardBackground;
-            gridCard.BorderStyle = BorderStyle.FixedSingle;
-
-            dgvProducts = new DataGridView();
-            dgvProducts.Location = new Point(14, 14);
-            dgvProducts.Size = new Size(1006, 296);
             ThemeHelper.StyleDataGridView(dgvProducts);
-            dgvProducts.CellDoubleClick += DgvProducts_CellDoubleClick;
-            gridCard.Controls.Add(dgvProducts);
-            Controls.Add(gridCard);
 
-            lblError = ThemeHelper.CreateErrorLabel(22, 570, 390);
-            Controls.Add(lblError);
+            if (Session.CurrentUser == null)
+            {
+                NavigateBack();
+                return;
+            }
 
-            Button btnViewDetails = new Button();
-            btnViewDetails.Text = "View Details & Reviews";
-            btnViewDetails.Location = new Point(422, 578);
-            btnViewDetails.Size = new Size(210, 44);
-            ThemeHelper.StylePrimaryButton(btnViewDetails);
-            btnViewDetails.Click += BtnViewDetails_Click;
-            Controls.Add(btnViewDetails);
-
-            Button btnQuickAdd = new Button();
-            btnQuickAdd.Text = "Add to Cart (Qty 1)";
-            btnQuickAdd.Location = new Point(644, 578);
-            btnQuickAdd.Size = new Size(190, 44);
-            ThemeHelper.StyleAccentButton(btnQuickAdd);
-            btnQuickAdd.Click += BtnQuickAdd_Click;
-            Controls.Add(btnQuickAdd);
-
-            btnGoToCart = new Button();
-            btnGoToCart.Text = "Go to Cart";
-            btnGoToCart.Location = new Point(846, 578);
-            btnGoToCart.Size = new Size(115, 44);
-            ThemeHelper.StylePrimaryButton(btnGoToCart);
-            btnGoToCart.Click += BtnGoToCart_Click;
-            Controls.Add(btnGoToCart);
-
-            Button btnBottomBack = new Button();
-            btnBottomBack.Text = "Back";
-            btnBottomBack.Location = new Point(971, 578);
-            btnBottomBack.Size = new Size(87, 44);
-            ThemeHelper.StyleSecondaryButton(btnBottomBack);
-            btnBottomBack.Click += BtnBack_Click;
-            Controls.Add(btnBottomBack);
-
-            Load += CustomerBrowseForm_Load;
-        }
-
-        private void AddFilterLabel(Control parent, string text, int x, int y)
-        {
-            Label label = new Label();
-            label.Text = text;
-            label.Font = ThemeHelper.LabelFont;
-            label.ForeColor = ThemeHelper.TextDark;
-            label.AutoSize = true;
-            label.Location = new Point(x, y);
-            parent.Controls.Add(label);
-        }
-
-        private ComboBox CreateFilterComboBox(Control parent, int x, int y, int width)
-        {
-            ComboBox combo = new ComboBox();
-            combo.Location = new Point(x, y);
-            combo.Size = new Size(width, 28);
-            combo.Font = ThemeHelper.InputFont;
-            combo.DropDownStyle = ComboBoxStyle.DropDownList;
-            combo.SelectedIndexChanged += FilterCombo_SelectedIndexChanged;
-            parent.Controls.Add(combo);
-            return combo;
+            PopulateFilterDropdowns();
+            RefreshMenuAndCartBadge();
         }
 
         private void FilterCombo_SelectedIndexChanged(object sender, EventArgs e)
         {
+            if (this.DesignMode)
+            {
+                return;
+            }
+
             if (!isLoadingFilters)
             {
                 LoadMenuProducts();
@@ -214,18 +86,6 @@ namespace CoffeeShopChain.Forms
         private void BtnBack_Click(object sender, EventArgs e)
         {
             NavigateBack();
-        }
-
-        private void CustomerBrowseForm_Load(object sender, EventArgs e)
-        {
-            if (Session.CurrentUser == null)
-            {
-                NavigateBack();
-                return;
-            }
-
-            PopulateFilterDropdowns();
-            RefreshMenuAndCartBadge();
         }
 
         public void RefreshMenuAndCartBadge()
@@ -298,8 +158,14 @@ namespace CoffeeShopChain.Forms
                 }
                 cmbLocation.SelectedIndex = 0;
 
-                cmbPriceRange.SelectedIndex = 0;
-                cmbAvailability.SelectedIndex = 0;
+                if (cmbPriceRange.Items.Count > 0)
+                {
+                    cmbPriceRange.SelectedIndex = 0;
+                }
+                if (cmbAvailability.Items.Count > 0)
+                {
+                    cmbAvailability.SelectedIndex = 0;
+                }
             }
             catch (Exception ex)
             {

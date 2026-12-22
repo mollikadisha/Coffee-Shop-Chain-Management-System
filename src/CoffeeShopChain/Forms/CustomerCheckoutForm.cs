@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Data;
-using System.Drawing;
 using System.Windows.Forms;
 using CoffeeShopChain.Data;
 using CoffeeShopChain.UI;
@@ -9,7 +8,7 @@ using Microsoft.Data.SqlClient;
 
 namespace CoffeeShopChain.Forms
 {
-    public class CustomerCheckoutForm : Form
+    public partial class CustomerCheckoutForm : Form
     {
         private class CheckoutLineItem
         {
@@ -23,162 +22,39 @@ namespace CoffeeShopChain.Forms
             public decimal Subtotal { get; set; }
         }
 
-        private readonly CustomerCartForm cartForm;
-        private readonly Form postCheckoutTargetForm;
+        private CustomerCartForm cartForm;
+        private Form postCheckoutTargetForm;
         private bool isClosingHandled = false;
         private bool checkoutCompleted = false;
 
         private int completedOrderId = 0;
         private string currentInvoiceText = "";
 
-        private DataGridView dgvSummary;
-        private Label lblGrandTotal;
-        private ComboBox cmbPaymentMethod;
-        private Button btnConfirmPay;
-        private Label lblError;
-
-        private TextBox txtInvoice;
-        private Button btnPrintInvoice;
-        private Button btnSaveReceiptTxt;
-        private Button btnBack;
-
-        public CustomerCheckoutForm(CustomerCartForm parentCartForm, Form afterCheckoutForm)
+        public CustomerCheckoutForm()
         {
-            cartForm = parentCartForm;
-            postCheckoutTargetForm = afterCheckoutForm;
             InitializeComponent();
         }
 
-        private void InitializeComponent()
+        public CustomerCheckoutForm(CustomerCartForm parentCartForm, Form afterCheckoutForm) : this()
         {
-            ThemeHelper.ApplyFormTheme(this, "Checkout, Payment & Printable Invoice", 1060, 640);
-
-            Panel headerPanel = ThemeHelper.CreateHeaderPanel(
-                "Checkout & Order Invoice",
-                "Confirm your payment method to place your order and generate a printable receipt",
-                86);
-
-            btnBack = new Button();
-            btnBack.Text = "Back";
-            btnBack.Size = new Size(115, 38);
-            btnBack.Location = new Point(915, 24);
-            ThemeHelper.StyleAccentButton(btnBack);
-            btnBack.Click += BtnBack_Click;
-            headerPanel.Controls.Add(btnBack);
-            Controls.Add(headerPanel);
-
-            Panel summaryCard = new Panel();
-            summaryCard.Location = new Point(22, 102);
-            summaryCard.Size = new Size(495, 514);
-            summaryCard.BackColor = ThemeHelper.CardBackground;
-            summaryCard.BorderStyle = BorderStyle.FixedSingle;
-
-            Label lblSummaryTitle = new Label();
-            lblSummaryTitle.Text = "Order Summary";
-            lblSummaryTitle.Font = ThemeHelper.SectionFont;
-            lblSummaryTitle.ForeColor = ThemeHelper.DarkEspresso;
-            lblSummaryTitle.AutoSize = true;
-            lblSummaryTitle.Location = new Point(18, 14);
-            summaryCard.Controls.Add(lblSummaryTitle);
-
-            dgvSummary = new DataGridView();
-            dgvSummary.Location = new Point(18, 46);
-            dgvSummary.Size = new Size(458, 255);
-            ThemeHelper.StyleDataGridView(dgvSummary);
-            summaryCard.Controls.Add(dgvSummary);
-
-            lblGrandTotal = new Label();
-            lblGrandTotal.Text = "Grand Total: BDT 0.00";
-            lblGrandTotal.Font = new Font("Segoe UI", 14.5F, FontStyle.Bold);
-            lblGrandTotal.ForeColor = ThemeHelper.DarkEspresso;
-            lblGrandTotal.AutoSize = true;
-            lblGrandTotal.Location = new Point(18, 314);
-            summaryCard.Controls.Add(lblGrandTotal);
-
-            Label lblPayment = new Label();
-            lblPayment.Text = "Select Payment Method:";
-            lblPayment.Font = ThemeHelper.LabelFont;
-            lblPayment.ForeColor = ThemeHelper.TextDark;
-            lblPayment.AutoSize = true;
-            lblPayment.Location = new Point(18, 358);
-            summaryCard.Controls.Add(lblPayment);
-
-            cmbPaymentMethod = new ComboBox();
-            cmbPaymentMethod.Location = new Point(208, 354);
-            cmbPaymentMethod.Size = new Size(268, 28);
-            cmbPaymentMethod.Font = ThemeHelper.InputFont;
-            cmbPaymentMethod.DropDownStyle = ComboBoxStyle.DropDownList;
-            cmbPaymentMethod.Items.Add("Cash");
-            cmbPaymentMethod.Items.Add("bKash");
-            cmbPaymentMethod.Items.Add("Nagad");
-            cmbPaymentMethod.Items.Add("Card");
-            cmbPaymentMethod.SelectedIndex = 0;
-            summaryCard.Controls.Add(cmbPaymentMethod);
-
-            lblError = ThemeHelper.CreateErrorLabel(18, 392, 458);
-            summaryCard.Controls.Add(lblError);
-
-            btnConfirmPay = new Button();
-            btnConfirmPay.Text = "Confirm & Pay";
-            btnConfirmPay.Location = new Point(18, 444);
-            btnConfirmPay.Size = new Size(458, 46);
-            ThemeHelper.StylePrimaryButton(btnConfirmPay);
-            btnConfirmPay.Click += BtnConfirmPay_Click;
-            summaryCard.Controls.Add(btnConfirmPay);
-
-            Controls.Add(summaryCard);
-
-            Panel invoiceCard = new Panel();
-            invoiceCard.Location = new Point(533, 102);
-            invoiceCard.Size = new Size(505, 514);
-            invoiceCard.BackColor = ThemeHelper.CardBackground;
-            invoiceCard.BorderStyle = BorderStyle.FixedSingle;
-
-            Label lblInvoiceTitle = new Label();
-            lblInvoiceTitle.Text = "Formatted Sales Invoice";
-            lblInvoiceTitle.Font = ThemeHelper.SectionFont;
-            lblInvoiceTitle.ForeColor = ThemeHelper.DarkEspresso;
-            lblInvoiceTitle.AutoSize = true;
-            lblInvoiceTitle.Location = new Point(18, 14);
-            invoiceCard.Controls.Add(lblInvoiceTitle);
-
-            txtInvoice = new TextBox();
-            txtInvoice.Location = new Point(18, 46);
-            txtInvoice.Size = new Size(468, 382);
-            txtInvoice.Font = new Font("Consolas", 9.2F, FontStyle.Regular);
-            txtInvoice.Multiline = true;
-            txtInvoice.ReadOnly = true;
-            txtInvoice.BackColor = ThemeHelper.WarmCream;
-            txtInvoice.ScrollBars = ScrollBars.Both;
-            txtInvoice.WordWrap = false;
-            txtInvoice.Text = "Complete 'Confirm & Pay' on the left to generate your official order invoice.";
-            invoiceCard.Controls.Add(txtInvoice);
-
-            btnPrintInvoice = new Button();
-            btnPrintInvoice.Text = "Print Invoice";
-            btnPrintInvoice.Location = new Point(18, 444);
-            btnPrintInvoice.Size = new Size(226, 46);
-            btnPrintInvoice.Enabled = false;
-            ThemeHelper.StyleAccentButton(btnPrintInvoice);
-            btnPrintInvoice.Click += BtnPrintInvoice_Click;
-            invoiceCard.Controls.Add(btnPrintInvoice);
-
-            btnSaveReceiptTxt = new Button();
-            btnSaveReceiptTxt.Text = "Save Receipt (.txt)";
-            btnSaveReceiptTxt.Location = new Point(260, 444);
-            btnSaveReceiptTxt.Size = new Size(226, 46);
-            btnSaveReceiptTxt.Enabled = false;
-            ThemeHelper.StyleSecondaryButton(btnSaveReceiptTxt);
-            btnSaveReceiptTxt.Click += BtnSaveReceiptTxt_Click;
-            invoiceCard.Controls.Add(btnSaveReceiptTxt);
-
-            Controls.Add(invoiceCard);
-
-            Load += CustomerCheckoutForm_Load;
+            cartForm = parentCartForm;
+            postCheckoutTargetForm = afterCheckoutForm;
         }
 
         private void CustomerCheckoutForm_Load(object sender, EventArgs e)
         {
+            if (this.DesignMode)
+            {
+                return;
+            }
+
+            ThemeHelper.StyleDataGridView(dgvSummary);
+
+            if (cmbPaymentMethod.Items.Count > 0 && cmbPaymentMethod.SelectedIndex < 0)
+            {
+                cmbPaymentMethod.SelectedIndex = 0;
+            }
+
             if (Session.CurrentUser == null)
             {
                 NavigateBack();

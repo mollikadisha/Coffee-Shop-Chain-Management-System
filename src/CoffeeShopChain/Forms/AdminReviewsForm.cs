@@ -1,6 +1,5 @@
 using System;
 using System.Data;
-using System.Drawing;
 using System.Windows.Forms;
 using CoffeeShopChain.Data;
 using CoffeeShopChain.UI;
@@ -8,129 +7,39 @@ using Microsoft.Data.SqlClient;
 
 namespace CoffeeShopChain.Forms
 {
-    public class AdminReviewsForm : Form
+    public partial class AdminReviewsForm : Form
     {
-        private readonly AdminDashboardForm dashboardForm;
+        private AdminDashboardForm dashboardForm;
         private bool returningToDashboard = false;
 
-        private Label lblAverageRatingValue;
-        private Label lblTotalReviewsValue;
-        private DataGridView dgvReviews;
-
-        public AdminReviewsForm(AdminDashboardForm parentDashboard)
+        public AdminReviewsForm()
         {
-            dashboardForm = parentDashboard;
             InitializeComponent();
         }
 
-        private void InitializeComponent()
+        public AdminReviewsForm(AdminDashboardForm parentDashboard) : this()
         {
+            dashboardForm = parentDashboard;
+        }
+
+        private void AdminReviewsForm_Load(object sender, EventArgs e)
+        {
+            if (this.DesignMode)
+            {
+                return;
+            }
+
+            ThemeHelper.StyleDataGridView(dgvReviews);
+
             string branchName = "Branch";
             if (!string.IsNullOrEmpty(Session.CurrentShopName))
             {
                 branchName = Session.CurrentShopName;
             }
 
-            ThemeHelper.ApplyFormTheme(this, "Branch Customer Reviews - " + branchName, 960, 600);
+            Text = "Branch Customer Reviews - " + branchName;
+            lblHeaderSubtitle.Text = "Branch: " + branchName + " (Shop ID: " + Session.CurrentShopId + ") - Customer ratings and feedback for your menu items";
 
-            Panel headerPanel = ThemeHelper.CreateHeaderPanel(
-                "Branch Customer Reviews (Read-Only)",
-                "Branch: " + branchName + " (Shop ID: " + Session.CurrentShopId + ") - Customer ratings and feedback for your menu items",
-                86);
-
-            Button btnBack = new Button();
-            btnBack.Text = "Back";
-            btnBack.Size = new Size(115, 38);
-            btnBack.Location = new Point(815, 24);
-            ThemeHelper.StyleAccentButton(btnBack);
-            btnBack.Click += BtnBack_Click;
-            headerPanel.Controls.Add(btnBack);
-            Controls.Add(headerPanel);
-
-            lblAverageRatingValue = CreateMetricCard("Branch Average Rating (AVG)", "0.00 / 5.00", 24, 104, 300);
-            lblTotalReviewsValue = CreateMetricCard("Total Branch Reviews (COUNT)", "0", 342, 104, 300);
-
-            Panel policyCard = new Panel();
-            policyCard.Location = new Point(660, 104);
-            policyCard.Size = new Size(276, 86);
-            policyCard.BackColor = ThemeHelper.CardBackground;
-            policyCard.BorderStyle = BorderStyle.FixedSingle;
-
-            Label lblPolicy = new Label();
-            lblPolicy.Text = "Transparency Policy:\nCustomer reviews are strictly read-only for Branch Admins.";
-            lblPolicy.Font = ThemeHelper.SubtitleFont;
-            lblPolicy.ForeColor = ThemeHelper.TextMuted;
-            lblPolicy.Location = new Point(14, 14);
-            lblPolicy.Size = new Size(248, 60);
-            policyCard.Controls.Add(lblPolicy);
-            Controls.Add(policyCard);
-
-            Panel gridCard = new Panel();
-            gridCard.Location = new Point(24, 206);
-            gridCard.Size = new Size(912, 370);
-            gridCard.BackColor = ThemeHelper.CardBackground;
-            gridCard.BorderStyle = BorderStyle.FixedSingle;
-
-            Label lblGridHeader = new Label();
-            lblGridHeader.Text = "Customer Feedback for Your Branch Products";
-            lblGridHeader.Font = ThemeHelper.SectionFont;
-            lblGridHeader.ForeColor = ThemeHelper.DarkEspresso;
-            lblGridHeader.AutoSize = true;
-            lblGridHeader.Location = new Point(18, 14);
-            gridCard.Controls.Add(lblGridHeader);
-
-            Button btnRefresh = new Button();
-            btnRefresh.Text = "Refresh";
-            btnRefresh.Location = new Point(782, 10);
-            btnRefresh.Size = new Size(112, 32);
-            ThemeHelper.StyleSecondaryButton(btnRefresh);
-            btnRefresh.Click += BtnRefresh_Click;
-            gridCard.Controls.Add(btnRefresh);
-
-            dgvReviews = new DataGridView();
-            dgvReviews.Location = new Point(18, 52);
-            dgvReviews.Size = new Size(876, 300);
-            ThemeHelper.StyleDataGridView(dgvReviews);
-            dgvReviews.ReadOnly = true;
-            dgvReviews.AllowUserToAddRows = false;
-            dgvReviews.AllowUserToDeleteRows = false;
-            gridCard.Controls.Add(dgvReviews);
-
-            Controls.Add(gridCard);
-
-            Load += AdminReviewsForm_Load;
-        }
-
-        private Label CreateMetricCard(string caption, string initialValue, int x, int y, int width)
-        {
-            Panel card = new Panel();
-            card.Location = new Point(x, y);
-            card.Size = new Size(width, 86);
-            card.BackColor = ThemeHelper.CardBackground;
-            card.BorderStyle = BorderStyle.FixedSingle;
-
-            Label lblCaption = new Label();
-            lblCaption.Text = caption;
-            lblCaption.Font = ThemeHelper.LabelFont;
-            lblCaption.ForeColor = ThemeHelper.TextMuted;
-            lblCaption.AutoSize = true;
-            lblCaption.Location = new Point(14, 12);
-            card.Controls.Add(lblCaption);
-
-            Label lblValue = new Label();
-            lblValue.Text = initialValue;
-            lblValue.Font = new Font("Segoe UI", 15F, FontStyle.Bold);
-            lblValue.ForeColor = ThemeHelper.DarkEspresso;
-            lblValue.AutoSize = true;
-            lblValue.Location = new Point(14, 38);
-            card.Controls.Add(lblValue);
-
-            Controls.Add(card);
-            return lblValue;
-        }
-
-        private void AdminReviewsForm_Load(object sender, EventArgs e)
-        {
             if (Session.CurrentUser == null || !Session.CurrentShopId.HasValue)
             {
                 MessageBox.Show("Branch session expired or missing. Please log in again.", "Session Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);

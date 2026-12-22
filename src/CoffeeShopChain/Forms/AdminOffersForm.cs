@@ -1,6 +1,5 @@
 using System;
 using System.Data;
-using System.Drawing;
 using System.Windows.Forms;
 using CoffeeShopChain.Data;
 using CoffeeShopChain.UI;
@@ -8,167 +7,42 @@ using Microsoft.Data.SqlClient;
 
 namespace CoffeeShopChain.Forms
 {
-    public class AdminOffersForm : Form
+    public partial class AdminOffersForm : Form
     {
-        private readonly AdminDashboardForm dashboardForm;
+        private AdminDashboardForm dashboardForm;
         private bool returningToDashboard = false;
         private int selectedOfferId = 0;
 
-        private DataGridView dgvOffers;
-        private ComboBox cmbProducts;
-        private TextBox txtDiscountPercent;
-        private DateTimePicker dtpStartDate;
-        private DateTimePicker dtpEndDate;
-        private Label lblError;
-
-        public AdminOffersForm(AdminDashboardForm parentDashboard)
+        public AdminOffersForm()
         {
-            dashboardForm = parentDashboard;
             InitializeComponent();
         }
 
-        private void InitializeComponent()
+        public AdminOffersForm(AdminDashboardForm parentDashboard) : this()
         {
+            dashboardForm = parentDashboard;
+        }
+
+        private void AdminOffersForm_Load(object sender, EventArgs e)
+        {
+            if (this.DesignMode)
+            {
+                return;
+            }
+
+            ThemeHelper.StyleDataGridView(dgvOffers);
+            dtpStartDate.Value = DateTime.Today;
+            dtpEndDate.Value = DateTime.Today.AddDays(14);
+
             string branchName = "Branch";
             if (!string.IsNullOrEmpty(Session.CurrentShopName))
             {
                 branchName = Session.CurrentShopName;
             }
 
-            ThemeHelper.ApplyFormTheme(this, "Discount Offers - " + branchName, 1020, 600);
+            Text = "Discount Offers - " + branchName;
+            lblHeaderSubtitle.Text = "Branch: " + branchName + " (Shop ID: " + Session.CurrentShopId + ") - Create and manage discounts (1%-90%)";
 
-            Panel headerPanel = ThemeHelper.CreateHeaderPanel(
-                "Branch Discount Offers & Promotions",
-                "Branch: " + branchName + " (Shop ID: " + Session.CurrentShopId + ") - Create and manage discounts (1%-90%)",
-                86);
-
-            Button btnHeaderBack = new Button();
-            btnHeaderBack.Text = "Back";
-            btnHeaderBack.Size = new Size(115, 38);
-            btnHeaderBack.Location = new Point(875, 24);
-            ThemeHelper.StyleAccentButton(btnHeaderBack);
-            btnHeaderBack.Click += BtnBack_Click;
-            headerPanel.Controls.Add(btnHeaderBack);
-            Controls.Add(headerPanel);
-
-            Panel gridCard = new Panel();
-            gridCard.Location = new Point(24, 104);
-            gridCard.Size = new Size(630, 472);
-            gridCard.BackColor = ThemeHelper.CardBackground;
-            gridCard.BorderStyle = BorderStyle.FixedSingle;
-
-            Label lblListHeader = new Label();
-            lblListHeader.Text = "Branch Discount Offers";
-            lblListHeader.Font = ThemeHelper.SectionFont;
-            lblListHeader.ForeColor = ThemeHelper.DarkEspresso;
-            lblListHeader.AutoSize = true;
-            lblListHeader.Location = new Point(16, 14);
-            gridCard.Controls.Add(lblListHeader);
-
-            dgvOffers = new DataGridView();
-            dgvOffers.Location = new Point(16, 48);
-            dgvOffers.Size = new Size(596, 406);
-            ThemeHelper.StyleDataGridView(dgvOffers);
-            dgvOffers.CellClick += DgvOffers_CellClick;
-            gridCard.Controls.Add(dgvOffers);
-
-            Controls.Add(gridCard);
-
-            Panel formCard = new Panel();
-            formCard.Location = new Point(670, 104);
-            formCard.Size = new Size(326, 472);
-            formCard.BackColor = ThemeHelper.CardBackground;
-            formCard.BorderStyle = BorderStyle.FixedSingle;
-
-            Label lblFormTitle = new Label();
-            lblFormTitle.Text = "Create / Manage Offer";
-            lblFormTitle.Font = ThemeHelper.SectionFont;
-            lblFormTitle.ForeColor = ThemeHelper.DarkEspresso;
-            lblFormTitle.AutoSize = true;
-            lblFormTitle.Location = new Point(20, 14);
-            formCard.Controls.Add(lblFormTitle);
-
-            AddLabel(formCard, "Select Branch Product", 20, 52);
-            cmbProducts = new ComboBox();
-            cmbProducts.Location = new Point(20, 74);
-            cmbProducts.Size = new Size(284, 28);
-            cmbProducts.Font = ThemeHelper.InputFont;
-            cmbProducts.DropDownStyle = ComboBoxStyle.DropDownList;
-            formCard.Controls.Add(cmbProducts);
-
-            AddLabel(formCard, "Discount Percent (1 to 90%)", 20, 114);
-            txtDiscountPercent = new TextBox();
-            txtDiscountPercent.Location = new Point(20, 136);
-            txtDiscountPercent.Size = new Size(284, 28);
-            txtDiscountPercent.Font = ThemeHelper.InputFont;
-            txtDiscountPercent.PlaceholderText = "e.g. 15";
-            formCard.Controls.Add(txtDiscountPercent);
-
-            AddLabel(formCard, "Start Date", 20, 176);
-            dtpStartDate = new DateTimePicker();
-            dtpStartDate.Location = new Point(20, 198);
-            dtpStartDate.Size = new Size(284, 28);
-            dtpStartDate.Font = ThemeHelper.InputFont;
-            dtpStartDate.Format = DateTimePickerFormat.Short;
-            dtpStartDate.Value = DateTime.Today;
-            formCard.Controls.Add(dtpStartDate);
-
-            AddLabel(formCard, "End Date", 20, 238);
-            dtpEndDate = new DateTimePicker();
-            dtpEndDate.Location = new Point(20, 260);
-            dtpEndDate.Size = new Size(284, 28);
-            dtpEndDate.Font = ThemeHelper.InputFont;
-            dtpEndDate.Format = DateTimePickerFormat.Short;
-            dtpEndDate.Value = DateTime.Today.AddDays(14);
-            formCard.Controls.Add(dtpEndDate);
-
-            lblError = ThemeHelper.CreateErrorLabel(20, 298, 284);
-            formCard.Controls.Add(lblError);
-
-            Button btnAddOffer = new Button();
-            btnAddOffer.Text = "Add Offer";
-            btnAddOffer.Location = new Point(20, 344);
-            btnAddOffer.Size = new Size(284, 38);
-            ThemeHelper.StylePrimaryButton(btnAddOffer);
-            btnAddOffer.Click += BtnAddOffer_Click;
-            formCard.Controls.Add(btnAddOffer);
-
-            Button btnDeleteOffer = new Button();
-            btnDeleteOffer.Text = "Delete Selected Offer";
-            btnDeleteOffer.Location = new Point(20, 388);
-            btnDeleteOffer.Size = new Size(284, 36);
-            ThemeHelper.StyleSecondaryButton(btnDeleteOffer);
-            btnDeleteOffer.ForeColor = ThemeHelper.ErrorRed;
-            btnDeleteOffer.FlatAppearance.BorderColor = ThemeHelper.ErrorRed;
-            btnDeleteOffer.Click += BtnDeleteOffer_Click;
-            formCard.Controls.Add(btnDeleteOffer);
-
-            Button btnBack = new Button();
-            btnBack.Text = "Back to Branch Dashboard";
-            btnBack.Location = new Point(20, 429);
-            btnBack.Size = new Size(284, 34);
-            ThemeHelper.StyleSecondaryButton(btnBack);
-            btnBack.Click += BtnBack_Click;
-            formCard.Controls.Add(btnBack);
-
-            Controls.Add(formCard);
-
-            Load += AdminOffersForm_Load;
-        }
-
-        private void AddLabel(Control parent, string text, int x, int y)
-        {
-            Label label = new Label();
-            label.Text = text;
-            label.Font = ThemeHelper.LabelFont;
-            label.ForeColor = ThemeHelper.TextDark;
-            label.AutoSize = true;
-            label.Location = new Point(x, y);
-            parent.Controls.Add(label);
-        }
-
-        private void AdminOffersForm_Load(object sender, EventArgs e)
-        {
             if (!EnsureValidShopSession())
             {
                 return;

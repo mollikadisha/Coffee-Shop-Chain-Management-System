@@ -1,95 +1,30 @@
 using System;
-using System.Drawing;
 using System.Windows.Forms;
 using CoffeeShopChain.Data;
-using CoffeeShopChain.UI;
 
 namespace CoffeeShopChain.Forms
 {
-    public class CustomerDashboardForm : Form
+    public partial class CustomerDashboardForm : Form
     {
-        private readonly LoginForm loginForm;
+        private LoginForm loginForm;
         private bool isLoggingOut = false;
 
-        private Label lblHeaderTitle;
-        private Label lblHeaderSubtitle;
-
-        public CustomerDashboardForm(LoginForm parentLoginForm)
+        public CustomerDashboardForm()
         {
-            loginForm = parentLoginForm;
             InitializeComponent();
         }
 
-        private void InitializeComponent()
+        public CustomerDashboardForm(LoginForm parentLoginForm) : this()
         {
-            ThemeHelper.ApplyFormTheme(this, "Coffee Shop Chain - Customer Dashboard", 820, 490);
+            loginForm = parentLoginForm;
+        }
 
-            Panel headerPanel = new Panel();
-            headerPanel.Dock = DockStyle.Top;
-            headerPanel.Height = 88;
-            headerPanel.BackColor = ThemeHelper.DarkEspresso;
-            headerPanel.Padding = new Padding(24, 14, 24, 14);
-
-            lblHeaderTitle = new Label();
-            lblHeaderTitle.Font = ThemeHelper.TitleFont;
-            lblHeaderTitle.ForeColor = Color.White;
-            lblHeaderTitle.AutoSize = true;
-            lblHeaderTitle.Location = new Point(24, 14);
-            headerPanel.Controls.Add(lblHeaderTitle);
-
-            lblHeaderSubtitle = new Label();
-            lblHeaderSubtitle.Font = ThemeHelper.SubtitleFont;
-            lblHeaderSubtitle.ForeColor = ThemeHelper.WarmCream;
-            lblHeaderSubtitle.AutoSize = true;
-            lblHeaderSubtitle.Location = new Point(26, 48);
-            headerPanel.Controls.Add(lblHeaderSubtitle);
-
-            Button btnHeaderLogout = new Button();
-            btnHeaderLogout.Text = "Logout";
-            btnHeaderLogout.Size = new Size(115, 38);
-            btnHeaderLogout.Location = new Point(675, 25);
-            ThemeHelper.StyleAccentButton(btnHeaderLogout);
-            btnHeaderLogout.Click += BtnLogout_Click;
-            headerPanel.Controls.Add(btnHeaderLogout);
-
-            Controls.Add(headerPanel);
-
-            Panel cardPanel = new Panel();
-            cardPanel.Location = new Point(35, 118);
-            cardPanel.Size = new Size(750, 335);
-            cardPanel.BackColor = ThemeHelper.CardBackground;
-            cardPanel.BorderStyle = BorderStyle.FixedSingle;
-
-            Label lblMenuHeading = new Label();
-            lblMenuHeading.Text = "Customer Menu & Order Portal";
-            lblMenuHeading.Font = ThemeHelper.SectionFont;
-            lblMenuHeading.ForeColor = ThemeHelper.DarkEspresso;
-            lblMenuHeading.AutoSize = true;
-            lblMenuHeading.Location = new Point(28, 22);
-            cardPanel.Controls.Add(lblMenuHeading);
-
-            Label lblMenuSub = new Label();
-            lblMenuSub.Text = "Choose an option below to browse menus, check active offers, view your cart, or track orders:";
-            lblMenuSub.Font = ThemeHelper.SubtitleFont;
-            lblMenuSub.ForeColor = ThemeHelper.TextMuted;
-            lblMenuSub.AutoSize = true;
-            lblMenuSub.Location = new Point(28, 52);
-            cardPanel.Controls.Add(lblMenuSub);
-
-            AddModuleButton(cardPanel, "Browse Menu & Offers", 28, 105, BtnBrowse_Click);
-            AddModuleButton(cardPanel, "My Cart", 259, 105, BtnCart_Click);
-            AddModuleButton(cardPanel, "Order History", 490, 105, BtnOrderHistory_Click);
-            AddModuleButton(cardPanel, "Profile / Password", 28, 190, BtnProfile_Click);
-
-            Button btnCardLogout = new Button();
-            btnCardLogout.Text = "Logout";
-            btnCardLogout.Location = new Point(259, 190);
-            btnCardLogout.Size = new Size(216, 62);
-            ThemeHelper.StyleAccentButton(btnCardLogout);
-            btnCardLogout.Click += BtnLogout_Click;
-            cardPanel.Controls.Add(btnCardLogout);
-
-            Controls.Add(cardPanel);
+        private void CustomerDashboardForm_Load(object sender, EventArgs e)
+        {
+            if (this.DesignMode)
+            {
+                return;
+            }
 
             RefreshHeader();
         }
@@ -108,17 +43,6 @@ namespace CoffeeShopChain.Forms
             }
 
             lblHeaderSubtitle.Text = "Customer: " + customerName + " | Explore fresh coffee & active offers across our branches";
-        }
-
-        private void AddModuleButton(Control parent, string title, int x, int y, EventHandler clickHandler)
-        {
-            Button button = new Button();
-            button.Text = title;
-            button.Location = new Point(x, y);
-            button.Size = new Size(216, 62);
-            ThemeHelper.StylePrimaryButton(button);
-            button.Click += clickHandler;
-            parent.Controls.Add(button);
         }
 
         private void BtnBrowse_Click(object sender, EventArgs e)

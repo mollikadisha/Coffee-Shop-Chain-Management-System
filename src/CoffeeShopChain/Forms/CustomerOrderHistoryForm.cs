@@ -1,6 +1,5 @@
 using System;
 using System.Data;
-using System.Drawing;
 using System.Windows.Forms;
 using CoffeeShopChain.Data;
 using CoffeeShopChain.UI;
@@ -8,127 +7,32 @@ using Microsoft.Data.SqlClient;
 
 namespace CoffeeShopChain.Forms
 {
-    public class CustomerOrderHistoryForm : Form
+    public partial class CustomerOrderHistoryForm : Form
     {
-        private readonly CustomerDashboardForm dashboardForm;
+        private CustomerDashboardForm dashboardForm;
         private bool returningToDashboard = false;
-
-        private DataGridView dgvOrders;
-        private DataGridView dgvOrderItems;
-        private Label lblOrderItemsHeading;
-        private Label lblError;
-
         private DataTable currentItemsTable;
 
-        public CustomerOrderHistoryForm(CustomerDashboardForm parentDashboard)
+        public CustomerOrderHistoryForm()
         {
-            dashboardForm = parentDashboard;
             InitializeComponent();
         }
 
-        private void InitializeComponent()
+        public CustomerOrderHistoryForm(CustomerDashboardForm parentDashboard) : this()
         {
-            ThemeHelper.ApplyFormTheme(this, "My Order History & Invoice Reprint", 980, 640);
-
-            Panel headerPanel = ThemeHelper.CreateHeaderPanel(
-                "My Order History",
-                "Select any past order to inspect its purchased items or reprint its invoice",
-                86);
-
-            Button btnHeaderBack = new Button();
-            btnHeaderBack.Text = "Back";
-            btnHeaderBack.Size = new Size(115, 38);
-            btnHeaderBack.Location = new Point(835, 24);
-            ThemeHelper.StyleAccentButton(btnHeaderBack);
-            btnHeaderBack.Click += BtnBack_Click;
-            headerPanel.Controls.Add(btnHeaderBack);
-            Controls.Add(headerPanel);
-
-            Panel ordersCard = new Panel();
-            ordersCard.Location = new Point(24, 102);
-            ordersCard.Size = new Size(932, 235);
-            ordersCard.BackColor = ThemeHelper.CardBackground;
-            ordersCard.BorderStyle = BorderStyle.FixedSingle;
-
-            Label lblOrdersTitle = new Label();
-            lblOrdersTitle.Text = "Your Orders";
-            lblOrdersTitle.Font = ThemeHelper.SectionFont;
-            lblOrdersTitle.ForeColor = ThemeHelper.DarkEspresso;
-            lblOrdersTitle.AutoSize = true;
-            lblOrdersTitle.Location = new Point(16, 12);
-            ordersCard.Controls.Add(lblOrdersTitle);
-
-            Button btnRefresh = new Button();
-            btnRefresh.Text = "Refresh";
-            btnRefresh.Location = new Point(806, 8);
-            btnRefresh.Size = new Size(108, 30);
-            ThemeHelper.StyleSecondaryButton(btnRefresh);
-            btnRefresh.Click += BtnRefresh_Click;
-            ordersCard.Controls.Add(btnRefresh);
-
-            dgvOrders = new DataGridView();
-            dgvOrders.Location = new Point(16, 44);
-            dgvOrders.Size = new Size(898, 176);
-            ThemeHelper.StyleDataGridView(dgvOrders);
-            dgvOrders.SelectionChanged += DgvOrders_SelectionChanged;
-            ordersCard.Controls.Add(dgvOrders);
-
-            Controls.Add(ordersCard);
-
-            Panel itemsCard = new Panel();
-            itemsCard.Location = new Point(24, 349);
-            itemsCard.Size = new Size(932, 212);
-            itemsCard.BackColor = ThemeHelper.CardBackground;
-            itemsCard.BorderStyle = BorderStyle.FixedSingle;
-
-            lblOrderItemsHeading = new Label();
-            lblOrderItemsHeading.Text = "Order Items (Select an order above)";
-            lblOrderItemsHeading.Font = ThemeHelper.SectionFont;
-            lblOrderItemsHeading.ForeColor = ThemeHelper.DarkEspresso;
-            lblOrderItemsHeading.AutoSize = true;
-            lblOrderItemsHeading.Location = new Point(16, 12);
-            itemsCard.Controls.Add(lblOrderItemsHeading);
-
-            dgvOrderItems = new DataGridView();
-            dgvOrderItems.Location = new Point(16, 44);
-            dgvOrderItems.Size = new Size(898, 152);
-            ThemeHelper.StyleDataGridView(dgvOrderItems);
-            itemsCard.Controls.Add(dgvOrderItems);
-
-            Controls.Add(itemsCard);
-
-            lblError = ThemeHelper.CreateErrorLabel(24, 568, 410);
-            Controls.Add(lblError);
-
-            Button btnPrintInvoice = new Button();
-            btnPrintInvoice.Text = "View / Print Invoice";
-            btnPrintInvoice.Location = new Point(450, 574);
-            btnPrintInvoice.Size = new Size(200, 44);
-            ThemeHelper.StylePrimaryButton(btnPrintInvoice);
-            btnPrintInvoice.Click += BtnPrintInvoice_Click;
-            Controls.Add(btnPrintInvoice);
-
-            Button btnSaveReceipt = new Button();
-            btnSaveReceipt.Text = "Save Receipt (.txt)";
-            btnSaveReceipt.Location = new Point(662, 574);
-            btnSaveReceipt.Size = new Size(180, 44);
-            ThemeHelper.StyleAccentButton(btnSaveReceipt);
-            btnSaveReceipt.Click += BtnSaveReceipt_Click;
-            Controls.Add(btnSaveReceipt);
-
-            Button btnBottomBack = new Button();
-            btnBottomBack.Text = "Back";
-            btnBottomBack.Location = new Point(854, 574);
-            btnBottomBack.Size = new Size(102, 44);
-            ThemeHelper.StyleSecondaryButton(btnBottomBack);
-            btnBottomBack.Click += BtnBack_Click;
-            Controls.Add(btnBottomBack);
-
-            Load += CustomerOrderHistoryForm_Load;
+            dashboardForm = parentDashboard;
         }
 
         private void CustomerOrderHistoryForm_Load(object sender, EventArgs e)
         {
+            if (this.DesignMode)
+            {
+                return;
+            }
+
+            ThemeHelper.StyleDataGridView(dgvOrders);
+            ThemeHelper.StyleDataGridView(dgvOrderItems);
+
             if (Session.CurrentUser == null)
             {
                 NavigateBack();
@@ -230,6 +134,11 @@ namespace CoffeeShopChain.Forms
 
         private void DgvOrders_SelectionChanged(object sender, EventArgs e)
         {
+            if (this.DesignMode)
+            {
+                return;
+            }
+
             try
             {
                 if (dgvOrders.CurrentRow == null || dgvOrders.CurrentRow.Index < 0)

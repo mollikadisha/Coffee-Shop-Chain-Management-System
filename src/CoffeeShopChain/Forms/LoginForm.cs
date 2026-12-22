@@ -1,98 +1,25 @@
 using System;
 using System.Data;
-using System.Drawing;
 using System.Windows.Forms;
 using CoffeeShopChain.Data;
 using CoffeeShopChain.Models;
-using CoffeeShopChain.UI;
 using Microsoft.Data.SqlClient;
 
 namespace CoffeeShopChain.Forms
 {
-    public class LoginForm : Form
+    public partial class LoginForm : Form
     {
-        private TextBox txtEmail;
-        private TextBox txtPassword;
-        private Label lblError;
-
         public LoginForm()
         {
             InitializeComponent();
         }
 
-        private void InitializeComponent()
+        private void LoginForm_Load(object sender, EventArgs e)
         {
-            ThemeHelper.ApplyFormTheme(this, "Coffee Shop Chain Management System - Login", 500, 470);
-
-            Panel headerPanel = ThemeHelper.CreateHeaderPanel("Bean & Brew Coffee Chain", "Sign in to access your dashboard", 85);
-            Controls.Add(headerPanel);
-
-            Panel cardPanel = new Panel();
-            cardPanel.Location = new Point(45, 110);
-            cardPanel.Size = new Size(410, 325);
-            cardPanel.BackColor = ThemeHelper.CardBackground;
-            cardPanel.BorderStyle = BorderStyle.FixedSingle;
-
-            Label lblSection = new Label();
-            lblSection.Text = "Account Login";
-            lblSection.Font = ThemeHelper.SectionFont;
-            lblSection.ForeColor = ThemeHelper.DarkEspresso;
-            lblSection.AutoSize = true;
-            lblSection.Location = new Point(28, 20);
-            cardPanel.Controls.Add(lblSection);
-
-            Label lblEmail = new Label();
-            lblEmail.Text = "Email Address";
-            lblEmail.Font = ThemeHelper.LabelFont;
-            lblEmail.ForeColor = ThemeHelper.TextDark;
-            lblEmail.AutoSize = true;
-            lblEmail.Location = new Point(28, 60);
-            cardPanel.Controls.Add(lblEmail);
-
-            txtEmail = new TextBox();
-            txtEmail.Location = new Point(28, 84);
-            txtEmail.Size = new Size(352, 28);
-            txtEmail.Font = ThemeHelper.InputFont;
-            txtEmail.PlaceholderText = "e.g. superadmin@coffee.com";
-            cardPanel.Controls.Add(txtEmail);
-
-            Label lblPassword = new Label();
-            lblPassword.Text = "Password";
-            lblPassword.Font = ThemeHelper.LabelFont;
-            lblPassword.ForeColor = ThemeHelper.TextDark;
-            lblPassword.AutoSize = true;
-            lblPassword.Location = new Point(28, 124);
-            cardPanel.Controls.Add(lblPassword);
-
-            txtPassword = new TextBox();
-            txtPassword.Location = new Point(28, 148);
-            txtPassword.Size = new Size(352, 28);
-            txtPassword.Font = ThemeHelper.InputFont;
-            txtPassword.UseSystemPasswordChar = true;
-            txtPassword.PlaceholderText = "Enter your password";
-            cardPanel.Controls.Add(txtPassword);
-
-            lblError = ThemeHelper.CreateErrorLabel(28, 184, 352);
-            cardPanel.Controls.Add(lblError);
-
-            Button btnLogin = new Button();
-            btnLogin.Text = "Login";
-            btnLogin.Location = new Point(28, 228);
-            btnLogin.Size = new Size(352, 38);
-            ThemeHelper.StylePrimaryButton(btnLogin);
-            btnLogin.Click += BtnLogin_Click;
-            cardPanel.Controls.Add(btnLogin);
-
-            Button btnSignUp = new Button();
-            btnSignUp.Text = "Create New Account (Sign Up)";
-            btnSignUp.Location = new Point(28, 274);
-            btnSignUp.Size = new Size(352, 34);
-            ThemeHelper.StyleAccentButton(btnSignUp);
-            btnSignUp.Click += BtnSignUp_Click;
-            cardPanel.Controls.Add(btnSignUp);
-
-            Controls.Add(cardPanel);
-            AcceptButton = btnLogin;
+            if (this.DesignMode)
+            {
+                return;
+            }
         }
 
         private void ShowError(string message)

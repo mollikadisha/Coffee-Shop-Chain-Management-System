@@ -1,6 +1,5 @@
 using System;
 using System.Data;
-using System.Drawing;
 using System.Windows.Forms;
 using CoffeeShopChain.Data;
 using CoffeeShopChain.UI;
@@ -8,156 +7,38 @@ using Microsoft.Data.SqlClient;
 
 namespace CoffeeShopChain.Forms
 {
-    public class CustomerCartForm : Form
+    public partial class CustomerCartForm : Form
     {
-        private readonly Form parentForm;
-        private readonly CustomerDashboardForm dashboardForm;
+        private Form parentForm;
+        private CustomerDashboardForm dashboardForm;
         private bool suppressReturnOnClose = false;
         private int selectedCartId = 0;
 
-        private DataGridView dgvCart;
-        private Label lblSelectedItem;
-        private NumericUpDown nudUpdateQty;
-        private Label lblError;
-        private Label lblGrandTotal;
-        private Button btnCheckout;
+        public CustomerCartForm()
+        {
+            InitializeComponent();
+        }
 
         public CustomerCartForm(CustomerDashboardForm rootDashboard)
             : this(rootDashboard, rootDashboard)
         {
         }
 
-        public CustomerCartForm(Form callerForm, CustomerDashboardForm rootDashboard)
+        public CustomerCartForm(Form callerForm, CustomerDashboardForm rootDashboard) : this()
         {
             parentForm = callerForm;
             dashboardForm = rootDashboard;
-            InitializeComponent();
-        }
-
-        private void InitializeComponent()
-        {
-            ThemeHelper.ApplyFormTheme(this, "My Shopping Cart", 1000, 610);
-
-            Panel headerPanel = ThemeHelper.CreateHeaderPanel(
-                "My Shopping Cart",
-                "Review your selected items, adjust quantities, or proceed to checkout",
-                86);
-
-            Button btnHeaderBack = new Button();
-            btnHeaderBack.Text = "Back";
-            btnHeaderBack.Size = new Size(115, 38);
-            btnHeaderBack.Location = new Point(855, 24);
-            ThemeHelper.StyleAccentButton(btnHeaderBack);
-            btnHeaderBack.Click += BtnBack_Click;
-            headerPanel.Controls.Add(btnHeaderBack);
-            Controls.Add(headerPanel);
-
-            Panel gridCard = new Panel();
-            gridCard.Location = new Point(24, 102);
-            gridCard.Size = new Size(952, 345);
-            gridCard.BackColor = ThemeHelper.CardBackground;
-            gridCard.BorderStyle = BorderStyle.FixedSingle;
-
-            Label lblCartHeader = new Label();
-            lblCartHeader.Text = "Items Currently in Your Cart (Active Discounts Automatically Applied)";
-            lblCartHeader.Font = ThemeHelper.SectionFont;
-            lblCartHeader.ForeColor = ThemeHelper.DarkEspresso;
-            lblCartHeader.AutoSize = true;
-            lblCartHeader.Location = new Point(16, 14);
-            gridCard.Controls.Add(lblCartHeader);
-
-            dgvCart = new DataGridView();
-            dgvCart.Location = new Point(16, 48);
-            dgvCart.Size = new Size(918, 280);
-            ThemeHelper.StyleDataGridView(dgvCart);
-            dgvCart.CellClick += DgvCart_CellClick;
-            gridCard.Controls.Add(dgvCart);
-
-            Controls.Add(gridCard);
-
-            Panel bottomCard = new Panel();
-            bottomCard.Location = new Point(24, 460);
-            bottomCard.Size = new Size(952, 130);
-            bottomCard.BackColor = ThemeHelper.CardBackground;
-            bottomCard.BorderStyle = BorderStyle.FixedSingle;
-
-            lblSelectedItem = new Label();
-            lblSelectedItem.Text = "Selected Cart Item: (Click a row above to update quantity or remove)";
-            lblSelectedItem.Font = ThemeHelper.LabelFont;
-            lblSelectedItem.ForeColor = ThemeHelper.DarkEspresso;
-            lblSelectedItem.AutoSize = true;
-            lblSelectedItem.Location = new Point(18, 14);
-            bottomCard.Controls.Add(lblSelectedItem);
-
-            Label lblQty = new Label();
-            lblQty.Text = "New Qty:";
-            lblQty.Font = ThemeHelper.LabelFont;
-            lblQty.ForeColor = ThemeHelper.TextDark;
-            lblQty.AutoSize = true;
-            lblQty.Location = new Point(18, 54);
-            bottomCard.Controls.Add(lblQty);
-
-            nudUpdateQty = new NumericUpDown();
-            nudUpdateQty.Location = new Point(92, 50);
-            nudUpdateQty.Size = new Size(80, 28);
-            nudUpdateQty.Font = ThemeHelper.InputFont;
-            nudUpdateQty.Minimum = 1;
-            nudUpdateQty.Maximum = 999;
-            nudUpdateQty.Value = 1;
-            bottomCard.Controls.Add(nudUpdateQty);
-
-            Button btnUpdateQty = new Button();
-            btnUpdateQty.Text = "Update Quantity";
-            btnUpdateQty.Location = new Point(184, 45);
-            btnUpdateQty.Size = new Size(155, 38);
-            ThemeHelper.StylePrimaryButton(btnUpdateQty);
-            btnUpdateQty.Click += BtnUpdateQty_Click;
-            bottomCard.Controls.Add(btnUpdateQty);
-
-            Button btnRemoveItem = new Button();
-            btnRemoveItem.Text = "Remove Selected Item";
-            btnRemoveItem.Location = new Point(350, 45);
-            btnRemoveItem.Size = new Size(185, 38);
-            ThemeHelper.StyleSecondaryButton(btnRemoveItem);
-            btnRemoveItem.ForeColor = ThemeHelper.ErrorRed;
-            btnRemoveItem.FlatAppearance.BorderColor = ThemeHelper.ErrorRed;
-            btnRemoveItem.Click += BtnRemoveItem_Click;
-            bottomCard.Controls.Add(btnRemoveItem);
-
-            lblError = ThemeHelper.CreateErrorLabel(18, 88, 520);
-            bottomCard.Controls.Add(lblError);
-
-            lblGrandTotal = new Label();
-            lblGrandTotal.Text = "Grand Total: BDT 0.00";
-            lblGrandTotal.Font = new Font("Segoe UI", 15F, FontStyle.Bold);
-            lblGrandTotal.ForeColor = ThemeHelper.DarkEspresso;
-            lblGrandTotal.AutoSize = true;
-            lblGrandTotal.Location = new Point(620, 14);
-            bottomCard.Controls.Add(lblGrandTotal);
-
-            btnCheckout = new Button();
-            btnCheckout.Text = "Proceed to Checkout";
-            btnCheckout.Location = new Point(620, 56);
-            btnCheckout.Size = new Size(212, 46);
-            ThemeHelper.StyleAccentButton(btnCheckout);
-            btnCheckout.Click += BtnCheckout_Click;
-            bottomCard.Controls.Add(btnCheckout);
-
-            Button btnBottomBack = new Button();
-            btnBottomBack.Text = "Back";
-            btnBottomBack.Location = new Point(842, 56);
-            btnBottomBack.Size = new Size(92, 46);
-            ThemeHelper.StyleSecondaryButton(btnBottomBack);
-            btnBottomBack.Click += BtnBack_Click;
-            bottomCard.Controls.Add(btnBottomBack);
-
-            Controls.Add(bottomCard);
-
-            Load += CustomerCartForm_Load;
         }
 
         private void CustomerCartForm_Load(object sender, EventArgs e)
         {
+            if (this.DesignMode)
+            {
+                return;
+            }
+
+            ThemeHelper.StyleDataGridView(dgvCart);
+
             if (Session.CurrentUser == null)
             {
                 NavigateBack();

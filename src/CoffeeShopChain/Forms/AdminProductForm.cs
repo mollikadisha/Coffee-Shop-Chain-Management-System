@@ -1,6 +1,5 @@
 using System;
 using System.Data;
-using System.Drawing;
 using System.Windows.Forms;
 using CoffeeShopChain.Data;
 using CoffeeShopChain.UI;
@@ -8,225 +7,59 @@ using Microsoft.Data.SqlClient;
 
 namespace CoffeeShopChain.Forms
 {
-    public class AdminProductForm : Form
+    public partial class AdminProductForm : Form
     {
-        private readonly AdminDashboardForm dashboardForm;
+        private AdminDashboardForm dashboardForm;
         private bool returningToDashboard = false;
         private int selectedProductId = 0;
 
-        private TextBox txtSearch;
-        private DataGridView dgvProducts;
-
-        private TextBox txtName;
-        private ComboBox cmbCategory;
-        private TextBox txtPrice;
-        private TextBox txtStock;
-        private TextBox txtMinStock;
-        private TextBox txtDescription;
-        private Label lblError;
-
-        public AdminProductForm(AdminDashboardForm parentDashboard)
+        public AdminProductForm()
         {
-            dashboardForm = parentDashboard;
             InitializeComponent();
         }
 
-        private void InitializeComponent()
+        public AdminProductForm(AdminDashboardForm parentDashboard) : this()
         {
+            dashboardForm = parentDashboard;
+        }
+
+        private void AdminProductForm_Load(object sender, EventArgs e)
+        {
+            if (this.DesignMode)
+            {
+                return;
+            }
+
+            ThemeHelper.StyleDataGridView(dgvProducts);
+
+            if (cmbCategory.Items.Count > 0 && cmbCategory.SelectedIndex < 0)
+            {
+                cmbCategory.SelectedIndex = 0;
+            }
+
             string branchName = "Branch";
             if (!string.IsNullOrEmpty(Session.CurrentShopName))
             {
                 branchName = Session.CurrentShopName;
             }
 
-            ThemeHelper.ApplyFormTheme(this, "Manage Menu Items - " + branchName, 1040, 640);
+            Text = "Manage Menu Items - " + branchName;
+            lblHeaderSubtitle.Text = "Branch: " + branchName + " (Shop ID: " + Session.CurrentShopId + ") - Add, update, or remove branch products";
 
-            Panel headerPanel = ThemeHelper.CreateHeaderPanel(
-                "Manage Menu Items (CRUD)",
-                "Branch: " + branchName + " (Shop ID: " + Session.CurrentShopId + ") - Add, update, or remove branch products",
-                86);
-
-            Button btnHeaderBack = new Button();
-            btnHeaderBack.Text = "Back";
-            btnHeaderBack.Size = new Size(115, 38);
-            btnHeaderBack.Location = new Point(895, 24);
-            ThemeHelper.StyleAccentButton(btnHeaderBack);
-            btnHeaderBack.Click += BtnBack_Click;
-            headerPanel.Controls.Add(btnHeaderBack);
-            Controls.Add(headerPanel);
-
-            Panel listCard = new Panel();
-            listCard.Location = new Point(24, 104);
-            listCard.Size = new Size(605, 512);
-            listCard.BackColor = ThemeHelper.CardBackground;
-            listCard.BorderStyle = BorderStyle.FixedSingle;
-
-            Label lblSearch = new Label();
-            lblSearch.Text = "Search by Name or Category:";
-            lblSearch.Font = ThemeHelper.LabelFont;
-            lblSearch.ForeColor = ThemeHelper.TextDark;
-            lblSearch.AutoSize = true;
-            lblSearch.Location = new Point(16, 18);
-            listCard.Controls.Add(lblSearch);
-
-            txtSearch = new TextBox();
-            txtSearch.Location = new Point(225, 14);
-            txtSearch.Size = new Size(265, 28);
-            txtSearch.Font = ThemeHelper.InputFont;
-            txtSearch.PlaceholderText = "Type keyword (e.g. Latte, Pastry)...";
-            txtSearch.TextChanged += TxtSearch_TextChanged;
-            listCard.Controls.Add(txtSearch);
-
-            Button btnResetSearch = new Button();
-            btnResetSearch.Text = "Reset";
-            btnResetSearch.Location = new Point(498, 13);
-            btnResetSearch.Size = new Size(88, 30);
-            ThemeHelper.StyleSecondaryButton(btnResetSearch);
-            btnResetSearch.Click += BtnResetSearch_Click;
-            listCard.Controls.Add(btnResetSearch);
-
-            dgvProducts = new DataGridView();
-            dgvProducts.Location = new Point(16, 54);
-            dgvProducts.Size = new Size(571, 440);
-            ThemeHelper.StyleDataGridView(dgvProducts);
-            dgvProducts.CellClick += DgvProducts_CellClick;
-            listCard.Controls.Add(dgvProducts);
-
-            Controls.Add(listCard);
-
-            Panel formCard = new Panel();
-            formCard.Location = new Point(645, 104);
-            formCard.Size = new Size(370, 512);
-            formCard.BackColor = ThemeHelper.CardBackground;
-            formCard.BorderStyle = BorderStyle.FixedSingle;
-
-            Label lblFormHeader = new Label();
-            lblFormHeader.Text = "Menu Item Details";
-            lblFormHeader.Font = ThemeHelper.SectionFont;
-            lblFormHeader.ForeColor = ThemeHelper.DarkEspresso;
-            lblFormHeader.AutoSize = true;
-            lblFormHeader.Location = new Point(20, 14);
-            formCard.Controls.Add(lblFormHeader);
-
-            AddLabel(formCard, "Product Name", 20, 48);
-            txtName = AddTextBox(formCard, 20, 70, 328);
-
-            AddLabel(formCard, "Category", 20, 106);
-            cmbCategory = new ComboBox();
-            cmbCategory.Location = new Point(20, 128);
-            cmbCategory.Size = new Size(328, 28);
-            cmbCategory.Font = ThemeHelper.InputFont;
-            cmbCategory.DropDownStyle = ComboBoxStyle.DropDownList;
-            cmbCategory.Items.Add("Hot Coffee");
-            cmbCategory.Items.Add("Iced Coffee");
-            cmbCategory.Items.Add("Pastry");
-            cmbCategory.Items.Add("Coffee Beans");
-            cmbCategory.Items.Add("Cold Drinks");
-            cmbCategory.SelectedIndex = 0;
-            formCard.Controls.Add(cmbCategory);
-
-            AddLabel(formCard, "Price (BDT)", 20, 164);
-            txtPrice = AddTextBox(formCard, 20, 186, 102);
-
-            AddLabel(formCard, "Stock", 133, 164);
-            txtStock = AddTextBox(formCard, 133, 186, 102);
-            txtStock.Text = "0";
-
-            AddLabel(formCard, "MinStock", 246, 164);
-            txtMinStock = AddTextBox(formCard, 246, 186, 102);
-            txtMinStock.Text = "5";
-
-            AddLabel(formCard, "Description", 20, 222);
-            txtDescription = new TextBox();
-            txtDescription.Location = new Point(20, 244);
-            txtDescription.Size = new Size(328, 68);
-            txtDescription.Font = ThemeHelper.InputFont;
-            txtDescription.Multiline = true;
-            txtDescription.ScrollBars = ScrollBars.Vertical;
-            formCard.Controls.Add(txtDescription);
-
-            lblError = ThemeHelper.CreateErrorLabel(20, 318, 328);
-            formCard.Controls.Add(lblError);
-
-            Button btnAdd = new Button();
-            btnAdd.Text = "Add";
-            btnAdd.Location = new Point(20, 364);
-            btnAdd.Size = new Size(158, 38);
-            ThemeHelper.StylePrimaryButton(btnAdd);
-            btnAdd.Click += BtnAdd_Click;
-            formCard.Controls.Add(btnAdd);
-
-            Button btnUpdate = new Button();
-            btnUpdate.Text = "Update";
-            btnUpdate.Location = new Point(190, 364);
-            btnUpdate.Size = new Size(158, 38);
-            ThemeHelper.StyleAccentButton(btnUpdate);
-            btnUpdate.Click += BtnUpdate_Click;
-            formCard.Controls.Add(btnUpdate);
-
-            Button btnDelete = new Button();
-            btnDelete.Text = "Delete";
-            btnDelete.Location = new Point(20, 410);
-            btnDelete.Size = new Size(158, 38);
-            ThemeHelper.StyleSecondaryButton(btnDelete);
-            btnDelete.ForeColor = ThemeHelper.ErrorRed;
-            btnDelete.FlatAppearance.BorderColor = ThemeHelper.ErrorRed;
-            btnDelete.Click += BtnDelete_Click;
-            formCard.Controls.Add(btnDelete);
-
-            Button btnClear = new Button();
-            btnClear.Text = "Clear";
-            btnClear.Location = new Point(190, 410);
-            btnClear.Size = new Size(158, 38);
-            ThemeHelper.StyleSecondaryButton(btnClear);
-            btnClear.Click += BtnClear_Click;
-            formCard.Controls.Add(btnClear);
-
-            Button btnBack = new Button();
-            btnBack.Text = "Back to Branch Dashboard";
-            btnBack.Location = new Point(20, 458);
-            btnBack.Size = new Size(328, 36);
-            ThemeHelper.StyleSecondaryButton(btnBack);
-            btnBack.Click += BtnBack_Click;
-            formCard.Controls.Add(btnBack);
-
-            Controls.Add(formCard);
-
-            Load += AdminProductForm_Load;
-        }
-
-        private void AddLabel(Control parent, string text, int x, int y)
-        {
-            Label label = new Label();
-            label.Text = text;
-            label.Font = ThemeHelper.LabelFont;
-            label.ForeColor = ThemeHelper.TextDark;
-            label.AutoSize = true;
-            label.Location = new Point(x, y);
-            parent.Controls.Add(label);
-        }
-
-        private TextBox AddTextBox(Control parent, int x, int y, int width)
-        {
-            TextBox textBox = new TextBox();
-            textBox.Location = new Point(x, y);
-            textBox.Size = new Size(width, 28);
-            textBox.Font = ThemeHelper.InputFont;
-            parent.Controls.Add(textBox);
-            return textBox;
-        }
-
-        private void AdminProductForm_Load(object sender, EventArgs e)
-        {
             if (!EnsureValidShopSession())
             {
                 return;
             }
+
             LoadProducts();
         }
 
         private void TxtSearch_TextChanged(object sender, EventArgs e)
         {
+            if (this.DesignMode)
+            {
+                return;
+            }
             LoadProducts();
         }
 
@@ -646,7 +479,10 @@ namespace CoffeeShopChain.Forms
         {
             selectedProductId = 0;
             txtName.Clear();
-            cmbCategory.SelectedIndex = 0;
+            if (cmbCategory.Items.Count > 0)
+            {
+                cmbCategory.SelectedIndex = 0;
+            }
             txtPrice.Clear();
             txtStock.Text = "0";
             txtMinStock.Text = "5";
