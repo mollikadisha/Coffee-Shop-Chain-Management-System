@@ -146,3 +146,6 @@ This is an academic/learning project. Passwords are stored in plain text, so do 
 ## 👤 Author
 
 [BishwojitSarkar](https://github.com/BishwojitSarkar)
+[MollikaChowdhury](https://github.com/mollikadisha)
+[MehediHasanPolash](https://github.com/mehedihasanpolashpp03)
+[KhandakerAzizulHakim](https://github.com/Azizul-hype)
